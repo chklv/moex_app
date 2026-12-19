@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Котировки и Портфель ММВБ</title>
+<style>
+  body { font-family: -apple-system, sans-serif; margin: 20px; background: #f4f5f7; color: #333; }
+  .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; gap: 15px; flex-wrap: wrap; }
+  .summary { display: flex; gap: 24px; background: #fff; padding: 12px 18px; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); margin-bottom: 15px; flex-wrap: wrap; }
+  .chart-box { background: #fff; padding: 16px 20px; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); margin-bottom: 15px; }
+  .stat { display: flex; flex-direction: column; }
+  .stat-lbl { font-size: 12px; color: #7f8c8d; }
+  .stat-val { font-size: 18px; font-weight: bold; }
+  .controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  input[type="text"] { padding: 8px 12px; width: 200px; border: 1px solid #ccc; border-radius: 6px; font-size: 14px; }
+  .p-in { width: 70px; padding: 4px 6px; border: 1px solid #dcdde1; border-radius: 4px; text-align: right; font-size: 13px; }
+  .btn-lbl, .action-btn { display: flex; align-items: center; gap: 6px; font-size: 13px; cursor: pointer; background: #fff; padding: 8px 12px; border: 1px solid #ccc; border-radius: 6px; }
+  .action-btn:hover { background: #eef2f5; }
+  table { width: 100%; border-collapse: collapse; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+  th, td { padding: 9px 10px; text-align: right; border-bottom: 1px solid #eee; font-size: 13px; }
+  th:nth-child(1), td:nth-child(1) { text-align: center; width: 32px; }
+  th:nth-child(2), td:nth-child(2), th:nth-child(3), td:nth-child(3) { text-align: left; }
+  th { background: #2c3e50; color: #fff; position: sticky; top: 0; cursor: pointer; user-select: none; }
+  tr:hover { background: #f9f9f9; }
+  tr.fav-row { background: #fffdf2; }
+  tr.has-pos { border-left: 3px solid #3498db; }
+  .star { cursor: pointer; font-size: 18px; color: #ccc; }
+  .star.active { color: #f1c40f; }
+  .pos { color: #27ae60; font-weight: bold; }
+  .neg { color: #e74c3c; font-weight: bold; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div>
+    <h2 style="margin:0;">Котировки и Портфель ММВБ</h2>
+    <small id="status">Загрузка...</small>
+  </div>
+  <div class="controls">
+    <label class="btn-lbl"><input type="checkbox" id="onlyPort" onchange="render()"> Портфель (<span id="pCnt">0</span>)</label>
+    <label class="btn-lbl"><input type="checkbox" id="onlyFav" onchange="render()"> Избранное (<span id="fCnt">0</span>)</label>
+    <button class="action-btn" onclick="toggleChart()">📈 График</button>
+    <input type="text" id="search" placeholder="Поиск..." onkeyup="render()">
+    <button class="action-btn" onclick="exportBackup()">⬇ Бэкап</button>
+    <button class="action-btn" onclick="document.getElementById('fileIn').click()">⬆ Восстановить</button>
+    <input type="file" id="fileIn" accept=".json" style="display:none" onchange="importBackup(event)">
+  </div>
+</div>
+
+<div class="summary" id="sumBox" style="display:none;">
+  <div class="stat"><span class="stat-lbl">Вложено</span><span class="stat-val" id="totInv">0 ₽</span></div>
+  <div class="stat"><span class="stat-lbl">Стоимость</span><span class="stat-val" id="totCur">0 ₽</span></div>
+  <div class="stat"><span class="stat-lbl">P&L (₽)</span><span class="stat-val" id="totRub">0 ₽</span></div>
+  <div class="stat"><span class="stat-lbl">P&L (%)</span><span class="stat-val" id="totPct">0.00%</span></div>
+</div>
+
+<div class="chart-box" id="chartBox" style="display:none;">
+  <div style="font-size:13px; color:#555; margin-bottom:8px; font-weight:bold;">Динамика стоимости портфеля по дням (₽)</div>
+  <canvas id="portChart" width="1000" height="200" style="width:100%; height:200px; display:block;"></canvas>
+</div>
+
+<table>
+  <thead>
+    <tr>
+      <th onclick="setSort('fav','fav')">★</th>
+      <th onclick="setSort('name','str')">Название</th>
+      <th onclick="setSort('ticker','str')">Тикер</th>
+      <th onclick="setSort('price','num')">Цена, ₽</th>
+      <th onclick="setSort('change_day','num')">Изм, %</th>
+      <th onclick="setSort('qty','num')">Кол-во, шт</th>
+      <th onclick="setSort('avg','num')">Ср. цена</th>
+      <th onclick="setSort('val','num')">Стоимость</th>
+      <th onclick="setSort('rub','num')">P&L, ₽</th>
+      <th onclick="setSort('pct','num')">P&L, %</th>
+      <th onclick="setSort('volume','num')">Объем</th>
+    </tr>
+  </thead>
+  <tbody id="tbody"></tbody>
+</table>
+
+<script>
+let quotes = [], sort = { k: null, t: null, asc: true };
+let favs = new Set(), port = {}, chartVisible = false;
+
+function num(v) {
+  if (v === null || v === undefined || v === '') return -Infinity;
+  if (typeof v === 'number') return v;
+  const n = parseFloat(String(v).replace(/\s+/g, '').replace('%', '').replace(',', '.'));
+  return isNaN(n) ? -Infinity : n;
+}
+
+function money(n) { return n.toLocaleString('ru-RU', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+
+function updateCounters() {
+  document.getElementById('fCnt').innerText = favs.size;
+  document.getElementById('pCnt').innerText = Object.values(port).filter(p => p.qty > 0).length;
+}
+
+async function save() {
+  const payload = { favorites: [...favs], portfolio: port };
+  localStorage.setItem('moex_favorites', JSON.stringify(payload.favorites));
+  localStorage.setItem('moex_portfolio', JSON.stringify(payload.portfolio));
+  updateCounters();
+  try {
+    await fetch('/api/user-data', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    if (chartVisible) loadHistoryChart();
+  } catch (e) { console.error(e); }
+}
+
+function toggleChart() {
+  chartVisible = !chartVisible;
+  document.getElementById('chartBox').style.display = chartVisible ? 'block' : 'none';
+  if (chartVisible) loadHistoryChart();
+}
+async function loadHistoryChart() {
+  try {
+    const res = await fetch('/api/history');
+    const hist = await res.json();
+    const canvas = document.getElementById('portChart');
+    const ctx = canvas.getContext('2d');
+    const W = canvas.width, H = canvas.height;
+    ctx.clearRect(0, 0, W, H);
+
+    if (!hist || hist.length === 0) {
+      ctx.fillStyle = '#888';
+      ctx.font = '14px sans-serif';
+      ctx.fillText('История пока пуста. Укажите количество акций в портфеле, чтобы записать первую точку.', 20, H / 2);
+      return;
+    }
+
+    const padL = 85, padR = 30, padT = 25, padB = 30;
+    const vals = hist.map(h => h.value);
+    const minV = Math.min(...vals) * 0.995;
+    const maxV = Math.max(...vals) * 1.005 || 1;
+    const range = (maxV - minV) || 1;
+
+    // Сетка и подписи оси Y
+    ctx.strokeStyle = '#eee';
+    ctx.fillStyle = '#7f8c8d';
+    ctx.font = '12px sans-serif';
+    for (let i = 0; i <= 3; i++) {
+      const y = padT + (H - padT - padB) * (i / 3);
+      const valLabel = maxV - range * (i / 3);
+      ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W - padR, y); ctx.stroke();
+      ctx.fillText(Math.round(valLabel).toLocaleString('ru-RU') + ' ₽', 8, y + 4);
+    }
+
+    // Координаты точек
+    const pts = hist.map((h, i) => {
+      const x = hist.length === 1 ? (padL + W - padR) / 2 : padL + (W - padL - padR) * (i / (hist.length - 1));
+      const y = padT + (H - padT - padB) * (1 - (h.value - minV) / range);
+      return { x, y, date: h.date, val: h.value };
+    });
+
+    // Линия графика
+    if (pts.length > 1) {
+      ctx.strokeStyle = '#3498db';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      pts.forEach((p, i) => i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+      ctx.stroke();
+    }
+
+    // Точки и подписи дат/сумм
+    pts.forEach(p => {
+      ctx.fillStyle = '#2980b9';
+      ctx.beginPath(); ctx.arc(p.x, p.y, 5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#333';
+      ctx.font = 'bold 11px sans-serif';
+      ctx.fillText(money(p.val) + ' ₽', p.x - 30, p.y - 10);
+      ctx.fillStyle = '#7f8c8d';
+      ctx.font = '11px sans-serif';
+      ctx.fillText(p.date, p.x - 28, H - 8);
+    });
+  } catch (e) { console.error(e); }
+}
+
+function exportBackup() {
+  const data = JSON.stringify({ favorites: [...favs], portfolio: port }, null, 2);
+  const blob = new Blob([data], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'moex_portfolio_' + new Date().toISOString().slice(0, 10) + '.json';
+  a.click();
+}
+
+function importBackup(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = async e => {
+    try {
+      const parsed = JSON.parse(e.target.result);
+      favs = new Set(parsed.favorites || []);
+      port = parsed.portfolio || {};
+      await save();
+      updateSummary();
+      render();
+      alert('Данные успешно восстановлены!');
+    } catch (err) { alert('Неверный формат файла'); }
+  };
+  reader.readAsText(file);
+}
+
+function metrics(q) {
+  const p = port[q.ticker], pr = num(q.price);
+  if (!p || !p.qty || p.qty <= 0 || pr <= 0) return { qty: 0, avg: 0, val: 0, inv: 0, rub: 0, pct: 0, has: false };
+  const inv = p.qty * (p.avg || 0), val = p.qty * pr;
+  const rub = p.avg > 0 ? val - inv : 0, pct = p.avg > 0 ? ((pr - p.avg) / p.avg) * 100 : 0;
+  return { qty: p.qty, avg: p.avg || 0, val, inv, rub, pct, has: true };
+}
+
+function updateSummary() {
+  let inv = 0, cur = 0, any = false;
+  quotes.forEach(q => { const m = metrics(q); if (m.has) { any = true; cur += m.val; if (m.avg > 0) inv += m.inv; } });
+  const box = document.getElementById('sumBox');
+  if (!any) { box.style.display = 'none'; return; }
+  box.style.display = 'flex';
+  document.getElementById('totInv').innerText = money(inv) + ' ₽';
+  document.getElementById('totCur').innerText = money(cur) + ' ₽';
+  const rub = inv > 0 ? cur - inv : 0, pct = inv > 0 ? (rub / inv) * 100 : 0;
+  const s = rub > 0 ? '+' : '', c = rub > 0 ? 'pos' : (rub < 0 ? 'neg' : '');
+  const rEl = document.getElementById('totRub'), pEl = document.getElementById('totPct');
+  rEl.className = 'stat-val ' + c; pEl.className = 'stat-val ' + c;
+  rEl.innerText = s + money(rub) + ' ₽'; pEl.innerText = s + pct.toFixed(2) + '%';
+}
+
+function setSort(k, t) {
+  if (k === 'fav') sort = { k: null, t: null, asc: true };
+  else if (sort.k === k) sort.asc = !sort.asc;
+  else sort = { k, t, asc: t === 'str' };
+  render();
+}
+
+function onEdit(t, field, raw, tr, cVal, cRub, cPct) {
+  const v = parseFloat(raw.replace(',', '.'));
+  if (!port[t]) port[t] = { qty: 0, avg: 0 };
+  port[t][field] = isNaN(v) || v < 0 ? 0 : v;
+  if (port[t].qty === 0 && port[t].avg === 0) delete port[t];
+  save(); updateSummary();
+  const q = quotes.find(x => x.ticker === t);
+  if (!q) return;
+  const m = metrics(q);
+  tr.classList.toggle('has-pos', m.has);
+  cVal.innerText = m.has ? money(m.val) : '—';
+  cRub.className = cPct.className = m.rub > 0 ? 'pos' : (m.rub < 0 ? 'neg' : '');
+  const s = m.rub > 0 ? '+' : '';
+  cRub.innerText = (m.has && m.avg > 0) ? s + money(m.rub) : '—';
+  cPct.innerText = (m.has && m.avg > 0) ? s + m.pct.toFixed(2) + '%' : '—';
+}
+
+function render() {
+  if (document.activeElement && document.activeElement.classList.contains('p-in')) return;
+  const s = document.getElementById('search').value.toLowerCase();
+  const oFav = document.getElementById('onlyFav').checked, oPort = document.getElementById('onlyPort').checked;
+  let list = quotes.map(q => ({ ...q, ...metrics(q) })).filter(q =>
+    (q.name.toLowerCase().includes(s) || q.ticker.toLowerCase().includes(s)) &&
+    (!oFav || favs.has(q.ticker)) && (!oPort || q.has)
+  );
+  const cmp = (a, b) => !sort.k ? 0 : (sort.t === 'num'
+    ? (sort.asc ? num(a[sort.k]) - num(b[sort.k]) : num(b[sort.k]) - num(a[sort.k]))
+    : (sort.asc ? String(a[sort.k]).localeCompare(String(b[sort.k]), 'ru') : String(b[sort.k]).localeCompare(String(a[sort.k]), 'ru')));
+  const sorted = [...list.filter(q => favs.has(q.ticker)).sort(cmp), ...list.filter(q => !favs.has(q.ticker)).sort(cmp)];
+
+  const tbody = document.getElementById('tbody');
+  tbody.innerHTML = '';
+  sorted.forEach(item => {
+    const tr = document.createElement('tr');
+    const isFav = favs.has(item.ticker);
+    if (isFav) tr.classList.add('fav-row');
+    if (item.has) tr.classList.add('has-pos');
+
+    const tdStar = document.createElement('td');
+    const sp = document.createElement('span');
+    sp.className = 'star' + (isFav ? ' active' : '');
+    sp.innerText = isFav ? '★' : '☆';
+    sp.onclick = () => { favs.has(item.ticker) ? favs.delete(item.ticker) : favs.add(item.ticker); save(); render(); };
+    tdStar.appendChild(sp);
+
+    const tdName = document.createElement('td'); tdName.style.fontWeight = 'bold'; tdName.innerText = item.name;
+    const tdTick = document.createElement('td'); tdTick.innerText = item.ticker;
+    const tdPrice = document.createElement('td'); tdPrice.innerText = item.price;
+    const tdChg = document.createElement('td'); tdChg.innerText = item.change_day;
+    if (item.change_day.includes('+')) tdChg.className = 'pos';
+    if (item.change_day.includes('-')) tdChg.className = 'neg';
+
+    const tdVal = document.createElement('td'); tdVal.innerText = item.has ? money(item.val) : '—';
+    const tdRub = document.createElement('td'), tdPct = document.createElement('td');
+    const sign = item.rub > 0 ? '+' : '', cls = item.rub > 0 ? 'pos' : (item.rub < 0 ? 'neg' : '');
+    tdRub.className = tdPct.className = cls;
+    tdRub.innerText = (item.has && item.avg > 0) ? sign + money(item.rub) : '—';
+    tdPct.innerText = (item.has && item.avg > 0) ? sign + item.pct.toFixed(2) + '%' : '—';
+
+    const pData = port[item.ticker] || {};
+    const tdQty = document.createElement('td'), inQty = document.createElement('input');
+    inQty.type = 'number'; inQty.step = '1'; inQty.min = '0'; inQty.className = 'p-in'; inQty.placeholder = '0';
+    inQty.value = pData.qty || '';
+    inQty.oninput = e => onEdit(item.ticker, 'qty', e.target.value, tr, tdVal, tdRub, tdPct);
+    tdQty.appendChild(inQty);
+
+    const tdAvg = document.createElement('td'), inAvg = document.createElement('input');
+    inAvg.type = 'number'; inAvg.step = '0.01'; inAvg.min = '0'; inAvg.className = 'p-in'; inAvg.placeholder = '0.00';
+    inAvg.value = pData.avg || '';
+    inAvg.oninput = e => onEdit(item.ticker, 'avg', e.target.value, tr, tdVal, tdRub, tdPct);
+    tdAvg.appendChild(inAvg);
+
+    const tdVol = document.createElement('td'); tdVol.innerText = item.volume;
+    [tdStar, tdName, tdTick, tdPrice, tdChg, tdQty, tdAvg, tdVal, tdRub, tdPct, tdVol].forEach(c => tr.appendChild(c));
+    tbody.appendChild(tr);
+  });
+}
+
+async function initUserData() {
+  try {
+    const res = await fetch('/api/user-data');
+    const serverData = await res.json();
+    favs = new Set(serverData.favorites || []);
+    port = serverData.portfolio || {};
+    updateCounters();
+  } catch (e) { console.error(e); }
+}
+
+async function loadQuotes() {
+  try {
+    const res = await fetch('/api/quotes');
+    const json = await res.json();
+    quotes = json.data;
+    document.getElementById('status').innerText = 'Обновлено: ' + json.updated_at + ' | Акций: ' + quotes.length;
+    updateSummary(); render();
+    if (chartVisible) loadHistoryChart();
+  } catch (e) { console.error(e); }
+}
+
+async function start() {
+  await initUserData();
+  await loadQuotes();
+  setInterval(loadQuotes, 15000);
+}
+
+start();
+</script>
+</body>
+</html>

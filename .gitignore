@@ -1,0 +1,5 @@
+user_data.json
+portfolio_history.json
+server.log
+__pycache__/
+.DS_Store
