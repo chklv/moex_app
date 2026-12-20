@@ -11,29 +11,45 @@
 <style>
   * { box-sizing: border-box; }
   body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; margin: 16px; background: #f4f5f7; color: #333; -webkit-tap-highlight-color: transparent; }
-  .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; gap: 12px; flex-wrap: wrap; }
+  .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 12px; flex-wrap: wrap; }
+  .tabs { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+  .tab-btn { padding: 9px 16px; border: 1px solid #cbd5e1; background: #fff; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; color: #334155; transition: 0.15s; }
+  .tab-btn.active { background: #2c3e50; color: #fff; border-color: #2c3e50; }
+  .sub-tabs { display: flex; gap: 8px; align-items: center; }
+  .sub-btn { padding: 7px 12px; border: 1px solid #ccc; background: #fff; border-radius: 6px; font-size: 13px; cursor: pointer; }
+  .sub-btn.active { background: #3498db; color: #fff; border-color: #3498db; font-weight: bold; }
+
   .summary { display: flex; gap: 24px; background: #fff; padding: 12px 16px; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); margin-bottom: 14px; flex-wrap: wrap; }
   .chart-box { background: #fff; padding: 14px 16px; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); margin-bottom: 14px; }
   .stat { display: flex; flex-direction: column; }
   .stat-lbl { font-size: 12px; color: #7f8c8d; }
   .stat-val { font-size: 18px; font-weight: bold; }
-  .controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-  input[type="text"] { padding: 8px 12px; width: 200px; border: 1px solid #ccc; border-radius: 6px; font-size: 16px; }
+  .controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+  input[type="text"] { padding: 8px 12px; width: 220px; border: 1px solid #ccc; border-radius: 6px; font-size: 16px; background: #fff; }
   .p-in { width: 76px; padding: 6px; border: 1px solid #dcdde1; border-radius: 4px; text-align: right; font-size: 16px; background: #fff; }
   .btn-lbl, .action-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-size: 14px; cursor: pointer; background: #fff; padding: 8px 12px; border: 1px solid #ccc; border-radius: 6px; min-height: 38px; user-select: none; }
   .action-btn:active, .btn-lbl:active { background: #e2e8f0; }
 
-  /* Обёртка для прокрутки таблицы на смартфоне */
   .table-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; background: #fff; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); max-height: 75vh; }
   table { width: 100%; border-collapse: collapse; white-space: nowrap; }
   th, td { padding: 10px; text-align: right; border-bottom: 1px solid #eee; font-size: 14px; }
   th { background: #2c3e50; color: #fff; position: sticky; top: 0; z-index: 2; cursor: pointer; user-select: none; }
 
-  /* Закрепляем звездочку и название при горизонтальном скролле */
-  th:nth-child(1), td:nth-child(1) { text-align: center; width: 38px; min-width: 38px; position: sticky; left: 0; z-index: 1; background: inherit; }
-  th:nth-child(2), td:nth-child(2) { text-align: left; position: sticky; left: 38px; z-index: 1; background: inherit; max-width: 150px; overflow: hidden; text-overflow: ellipsis; }
-  th:nth-child(1), th:nth-child(2) { z-index: 3; background: #2c3e50; }
-  th:nth-child(3), td:nth-child(3) { text-align: left; }
+  #sharesTable th:nth-child(1), #sharesTable td:nth-child(1) { text-align: center; width: 38px; min-width: 38px; position: sticky; left: 0; z-index: 1; background: inherit; }
+  #sharesTable th:nth-child(2), #sharesTable td:nth-child(2) { text-align: left; position: sticky; left: 38px; z-index: 1; background: inherit; max-width: 150px; overflow: hidden; text-overflow: ellipsis; }
+  #sharesTable th:nth-child(1), #sharesTable th:nth-child(2) { z-index: 3; background: #2c3e50; }
+  #sharesTable th:nth-child(3), #sharesTable td:nth-child(3) { text-align: left; }
+
+  #divsTable th:nth-child(1), #divsTable td:nth-child(1),
+  #divsTable th:nth-child(2), #divsTable td:nth-child(2),
+  #divsTable th:nth-child(3), #divsTable td:nth-child(3) { text-align: left; }
+  #divsTable th:nth-child(1), #divsTable td:nth-child(1) { position: sticky; left: 0; z-index: 1; background: inherit; max-width: 150px; overflow: hidden; text-overflow: ellipsis; }
+  #divsTable th:nth-child(1) { z-index: 3; background: #2c3e50; }
+
+  #bondsTable th:nth-child(1), #bondsTable td:nth-child(1),
+  #bondsTable th:nth-child(2), #bondsTable td:nth-child(2) { text-align: left; }
+  #bondsTable th:nth-child(1), #bondsTable td:nth-child(1) { position: sticky; left: 0; z-index: 1; background: inherit; max-width: 160px; overflow: hidden; text-overflow: ellipsis; }
+  #bondsTable th:nth-child(1) { z-index: 3; background: #2c3e50; }
 
   tbody tr { background: #fff; }
   tbody tr:hover { background: #f9f9f9; }
@@ -44,10 +60,13 @@
   .star.active { color: #f1c40f; }
   .pos { color: #27ae60; font-weight: bold; }
   .neg { color: #e74c3c; font-weight: bold; }
+  .badge { display: inline-block; padding: 2px 6px; border-radius: 4px; font-size: 12px; font-weight: 600; background: #eef2f7; color: #2c3e50; }
 
   @media (max-width: 640px) {
     body { margin: 10px; }
     h2 { font-size: 18px; }
+    .tabs { width: 100%; }
+    .tab-btn { flex: 1; text-align: center; padding: 9px 8px; font-size: 13px; }
     .controls { width: 100%; }
     input[type="text"] { width: 100%; order: -1; }
     .btn-lbl, .action-btn { flex: 1 1 auto; font-size: 13px; padding: 8px 10px; }
@@ -55,71 +74,225 @@
     .stat-val { font-size: 16px; }
     .table-wrap { max-height: 68vh; }
   }
+  .news-box { background: #fff; padding: 10px 14px; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); margin-bottom: 14px; }
+  .news-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .news-filters { display: flex; gap: 6px; flex-wrap: wrap; }
+  .n-chip { padding: 3px 8px; border: 1px solid #cbd5e1; background: #f8fafc; border-radius: 12px; font-size: 12px; cursor: pointer; color: #334155; }
+  .n-chip.active { background: #2c3e50; color: #fff; border-color: #2c3e50; }
+  .news-list { max-height: 145px; overflow-y: auto; margin-top: 8px; border-top: 1px solid #eee; padding-top: 6px; display: flex; flex-direction: column; gap: 6px; }
+  .news-item { display: flex; align-items: baseline; gap: 8px; font-size: 13px; line-height: 1.35; }
+  .news-time { color: #7f8c8d; font-size: 12px; min-width: 38px; font-variant-numeric: tabular-nums; }
+  .news-src { font-size: 11px; font-weight: 600; padding: 1px 6px; border-radius: 4px; background: #eef2f7; color: #2c3e50; white-space: nowrap; }
+  .news-link { color: #1e293b; text-decoration: none; }
+  .news-link:hover { color: #2980b9; text-decoration: underline; }
+
+  .map-box { background: #fff; padding: 10px 14px; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); margin-bottom: 14px; }
+  .map-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+  .map-canvas-wrap { width: 100%; border-radius: 6px; overflow: hidden; background: #1e293b; }
+  #marketMap { width: 100%; height: 290px; display: block; cursor: pointer; }
+  @media (max-width: 640px) { #marketMap { height: 240px; } }
 </style>
 </head>
 <body>
 
 <div class="header">
   <div>
-    <h2 style="margin:0;">Котировки и Портфель ММВБ</h2>
+    <h2 style="margin:0;">Мосбиржа: Портфель и Рынок</h2>
     <small id="status">Загрузка...</small>
   </div>
-  <div class="controls">
-    <label class="btn-lbl"><input type="checkbox" id="onlyPort" onchange="render()"> Портфель (<span id="pCnt">0</span>)</label>
-    <label class="btn-lbl"><input type="checkbox" id="onlyFav" onchange="render()"> Избранное (<span id="fCnt">0</span>)</label>
-    <button class="action-btn" onclick="toggleChart()">📈 График</button>
-    <input type="text" id="search" placeholder="Поиск по названию или тикеру..." onkeyup="render()">
+  <div style="display:flex; gap:8px;">
     <button class="action-btn" onclick="exportBackup()">⬇ Бэкап</button>
     <button class="action-btn" onclick="document.getElementById('fileIn').click()">⬆ Восстановить</button>
     <input type="file" id="fileIn" accept=".json" style="display:none" onchange="importBackup(event)">
   </div>
 </div>
 
-<div class="summary" id="sumBox" style="display:none;">
-  <div class="stat"><span class="stat-lbl">Вложено</span><span class="stat-val" id="totInv">0 ₽</span></div>
-  <div class="stat"><span class="stat-lbl">Стоимость</span><span class="stat-val" id="totCur">0 ₽</span></div>
-  <div class="stat"><span class="stat-lbl">P&L (₽)</span><span class="stat-val" id="totRub">0 ₽</span></div>
-  <div class="stat"><span class="stat-lbl">P&L (%)</span><span class="stat-val" id="totPct">0.00%</span></div>
+<div class="tabs">
+  <button class="tab-btn active" id="tabBtn-shares" onclick="switchTab('shares')">📈 Акции</button>
+  <button class="tab-btn" id="tabBtn-divs" onclick="switchTab('divs')">💰 Дивиденды</button>
+  <button class="tab-btn" id="tabBtn-bonds" onclick="switchTab('bonds')">🏛 Облигации</button>
 </div>
 
-<div class="chart-box" id="chartBox" style="display:none;">
-  <div style="font-size:13px; color:#555; margin-bottom:8px; font-weight:bold;">Динамика стоимости портфеля по дням (₽)</div>
-  <canvas id="portChart" width="1000" height="200" style="width:100%; height:180px; display:block;"></canvas>
+<div id="view-shares">
+  <div class="controls">
+    <label class="btn-lbl"><input type="checkbox" id="onlyPort" onchange="render()"> Портфель (<span id="pCnt">0</span>)</label>
+    <label class="btn-lbl"><input type="checkbox" id="onlyFav" onchange="render()"> Избранное (<span id="fCnt">0</span>)</label>
+    <button class="action-btn" onclick="toggleChart()">📊 График</button>
+    <input type="text" id="search" placeholder="Поиск акций..." onkeyup="render()">
+  </div>
+
+  <div class="summary" id="sumBox" style="display:none;">
+    <div class="stat"><span class="stat-lbl">Вложено</span><span class="stat-val" id="totInv">0 ₽</span></div>
+    <div class="stat"><span class="stat-lbl">Стоимость</span><span class="stat-val" id="totCur">0 ₽</span></div>
+    <div class="stat"><span class="stat-lbl">P&L (₽)</span><span class="stat-val" id="totRub">0 ₽</span></div>
+    <div class="stat"><span class="stat-lbl">P&L (%)</span><span class="stat-val" id="totPct">0.00%</span></div>
+  </div>
+
+  <div class="chart-box" id="chartBox" style="display:none;">
+    <div style="font-size:13px; color:#555; margin-bottom:8px; font-weight:bold;">Динамика стоимости портфеля по дням (₽)</div>
+    <canvas id="portChart" width="1000" height="200" style="width:100%; height:180px; display:block;"></canvas>
+  </div>
+
+   <div class="news-box" id="newsBox">
+    <div class="news-head">
+      <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+        <span style="font-size:13px; font-weight:bold; color:#2c3e50;">📰 Экономические новости</span>
+        <div class="news-filters">
+          <button class="n-chip active" onclick="setNewsFilter('all', this)">Все</button>
+          <button class="n-chip" onclick="setNewsFilter('Мосбиржа', this)">Мосбиржа</button>
+          <button class="n-chip" onclick="setNewsFilter('Ведомости', this)">Ведомости</button>
+          <button class="n-chip" onclick="setNewsFilter('Мировые', this)">Мировые</button>
+        </div>
+      </div>
+      <button class="n-chip" id="newsToggleBtn" onclick="toggleNews()">Свернуть</button>
+    </div>
+    <div class="news-list" id="newsList">
+      <div style="font-size:12px; color:#888;">Загрузка новостей...</div>
+    </div>
+  </div>
+
+   <div class="map-box" id="mapBox">
+    <div class="map-head">
+      <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+        <span style="font-size:13px; font-weight:bold; color:#2c3e50;">🗺 Карта рынка ММВБ</span>
+        <div class="news-filters" id="mapPeriodFilters">
+          <button class="n-chip active" onclick="setMapPeriod('change_day', this)">День</button>
+          <button class="n-chip" onclick="setMapPeriod('change_week', this)">Неделя</button>
+          <button class="n-chip" onclick="setMapPeriod('change_month', this)">Месяц</button>
+        </div>
+        <div class="news-filters" id="mapScopeFilters">
+          <button class="n-chip active" onclick="setMapScope('market', this)">Топ-40</button>
+          <button class="n-chip" onclick="setMapScope('mine', this)">Мои</button>
+        </div>
+      </div>
+      <button class="n-chip" id="mapToggleBtn" onclick="toggleMap()">Свернуть</button>
+    </div>
+    <div class="map-canvas-wrap" id="mapBody">
+      <canvas id="marketMap"></canvas>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <table id="sharesTable">
+      <thead>
+        <tr>
+          <th onclick="setSort('fav','fav')">★</th>
+          <th onclick="setSort('name','str')">Название</th>
+          <th onclick="setSort('ticker','str')">Тикер</th>
+          <th onclick="setSort('price','num')">Цена, ₽</th>
+          <th onclick="setSort('change_day','num')">Изм, %</th>
+          <th onclick="setSort('qty','num')">Кол-во, шт</th>
+          <th onclick="setSort('avg','num')">Ср. цена</th>
+          <th onclick="setSort('val','num')">Стоимость</th>
+          <th onclick="setSort('rub','num')">P&L, ₽</th>
+          <th onclick="setSort('pct','num')">P&L, %</th>
+          <th onclick="setSort('volume','num')">Объем</th>
+        </tr>
+      </thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </div>
 </div>
 
-<div class="table-wrap">
-  <table>
-    <thead>
-      <tr>
-        <th onclick="setSort('fav','fav')">★</th>
-        <th onclick="setSort('name','str')">Название</th>
-        <th onclick="setSort('ticker','str')">Тикер</th>
-        <th onclick="setSort('price','num')">Цена, ₽</th>
-        <th onclick="setSort('change_day','num')">Изм, %</th>
-        <th onclick="setSort('qty','num')">Кол-во, шт</th>
-        <th onclick="setSort('avg','num')">Ср. цена</th>
-        <th onclick="setSort('val','num')">Стоимость</th>
-        <th onclick="setSort('rub','num')">P&L, ₽</th>
-        <th onclick="setSort('pct','num')">P&L, %</th>
-        <th onclick="setSort('volume','num')">Объем</th>
-      </tr>
-    </thead>
-    <tbody id="tbody"></tbody>
-  </table>
+<div id="view-divs" style="display:none;">
+  <div class="controls">
+    <label class="btn-lbl"><input type="checkbox" id="onlyMyDivs" onchange="renderDivs()"> Мои акции (портфель / избранное)</label>
+    <input type="text" id="searchDivs" placeholder="Поиск по компании или тикеру..." onkeyup="renderDivs()">
+  </div>
+  <div class="table-wrap">
+    <table id="divsTable">
+      <thead>
+        <tr>
+          <th onclick="setDivSort('name','str')">Компания</th>
+          <th onclick="setDivSort('ticker','str')">Тикер</th>
+          <th onclick="setDivSort('period','str')">Период</th>
+          <th onclick="setDivSort('div_rub','num')">Дивиденд, ₽</th>
+          <th onclick="setDivSort('div_yield','num')">Дох-ть, %</th>
+          <th onclick="setDivSort('buy_before','date')">Купить до</th>
+          <th onclick="setDivSort('reg_date','date')">Отсечка</th>
+          <th onclick="setDivSort('pay_date','date')">Выплата до</th>
+          <th onclick="setDivSort('price','num')">Цена, ₽</th>
+        </tr>
+      </thead>
+      <tbody id="divsBody"></tbody>
+    </table>
+  </div>
 </div>
 
+<div id="view-bonds" style="display:none;">
+  <div class="controls">
+    <div class="sub-tabs">
+      <button class="sub-btn active" id="bondType-ofz" onclick="switchBondType('ofz')">ОФЗ (<span id="ofzCnt">0</span>)</button>
+      <button class="sub-btn" id="bondType-corp" onclick="switchBondType('corp')">Корпоративные (<span id="corpCnt">0</span>)</button>
+    </div>
+    <input type="text" id="searchBonds" placeholder="Поиск по выпуску или рейтингу..." onkeyup="renderBonds()">
+  </div>
+  <div class="table-wrap">
+    <table id="bondsTable">
+      <thead>
+        <tr>
+          <th onclick="setBondSort('name','str')">Выпуск</th>
+          <th onclick="setBondSort('rating','str')">Рейтинг</th>
+          <th onclick="setBondSort('ytm','num')">Дох-ть, %</th>
+          <th onclick="setBondSort('coupon_rate','num')">Ставка куп.</th>
+          <th onclick="setBondSort('price','num')">Цена, %</th>
+          <th onclick="setBondSort('coupon_rub','num')">Купон, ₽</th>
+          <th onclick="setBondSort('freq','num')">Раз/год</th>
+          <th onclick="setBondSort('nkd','num')">НКД, ₽</th>
+          <th onclick="setBondSort('maturity','date')">Погашение</th>
+          <th onclick="setBondSort('duration','num')">Дюр-я, лет</th>
+          <th onclick="setBondSort('coupon_date','date')">Дата купона</th>
+          <th onclick="setBondSort('volume','num')">Объём</th>
+        </tr>
+      </thead>
+      <tbody id="bondsBody"></tbody>
+    </table>
+  </div>
+</div>
 <script>
-let quotes = [], sort = { k: null, t: null, asc: true };
+let quotes = new Array();
+let dividends = new Array();
+let bondsData = { ofz: new Array(), corp: new Array() };
+let currentTab = 'shares', currentBondType = 'ofz';
+let sort = { k: null, t: null, asc: true };
+let divSort = { k: null, t: null, asc: true };
+let bondSort = { k: null, t: null, asc: true };
 let favs = new Set(), port = {}, chartVisible = false;
 
 function num(v) {
-  if (v === null || v === undefined || v === '') return -Infinity;
+  if (v === null || v === undefined || v === '' || v === '-') return -Infinity;
   if (typeof v === 'number') return v;
   const n = parseFloat(String(v).replace(/\s+/g, '').replace('%', '').replace(',', '.'));
   return isNaN(n) ? -Infinity : n;
 }
 
+function dateVal(d) {
+  if (!d || !d.includes('.')) return 0;
+  const p = d.split('.');
+  if (p.length !== 3) return 0;
+  const y = p[2].length === 2 ? '20' + p[2] : p[2];
+  return parseInt(y + p[1].padStart(2, '0') + p[0].padStart(2, '0'), 10) || 0;
+}
+
 function money(n) { return n.toLocaleString('ru-RU', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+
+function switchTab(tab) {
+  currentTab = tab;
+  ['shares', 'divs', 'bonds'].forEach(t => {
+    document.getElementById('view-' + t).style.display = (t === tab) ? 'block' : 'none';
+    document.getElementById('tabBtn-' + t).classList.toggle('active', t === tab);
+  });
+  if (tab === 'divs' && dividends.length === 0) loadDividends();
+  if (tab === 'bonds' && bondsData.ofz.length === 0 && bondsData.corp.length === 0) loadBonds();
+  if (tab === 'shares') drawMarketMap();
+}
+
+function switchBondType(type) {
+  currentBondType = type;
+  document.getElementById('bondType-ofz').classList.toggle('active', type === 'ofz');
+  document.getElementById('bondType-corp').classList.toggle('active', type === 'corp');
+  renderBonds();
+}
 
 function updateCounters() {
   document.getElementById('fCnt').innerText = favs.size;
@@ -146,6 +319,7 @@ function toggleChart() {
   document.getElementById('chartBox').style.display = chartVisible ? 'block' : 'none';
   if (chartVisible) loadHistoryChart();
 }
+
 async function loadHistoryChart() {
   try {
     const res = await fetch('/api/history');
@@ -221,7 +395,7 @@ function importBackup(event) {
   reader.onload = async e => {
     try {
       const parsed = JSON.parse(e.target.result);
-      favs = new Set(parsed.favorites || []);
+      favs = new Set(parsed.favorites || new Array());
       port = parsed.portfolio || {};
       await save();
       updateSummary();
@@ -255,6 +429,15 @@ function updateSummary() {
   rEl.innerText = s + money(rub) + ' ₽'; pEl.innerText = s + pct.toFixed(2) + '%';
 }
 
+function sortArray(arr, sObj) {
+  if (!sObj.k) return arr;
+  return [...arr].sort((a, b) => {
+    if (sObj.t === 'num') return sObj.asc ? num(a[sObj.k]) - num(b[sObj.k]) : num(b[sObj.k]) - num(a[sObj.k]);
+    if (sObj.t === 'date') return sObj.asc ? dateVal(a[sObj.k]) - dateVal(b[sObj.k]) : dateVal(b[sObj.k]) - dateVal(a[sObj.k]);
+    return sObj.asc ? String(a[sObj.k]).localeCompare(String(b[sObj.k]), 'ru') : String(b[sObj.k]).localeCompare(String(a[sObj.k]), 'ru');
+  });
+}
+
 function setSort(k, t) {
   if (k === 'fav') sort = { k: null, t: null, asc: true };
   else if (sort.k === k) sort.asc = !sort.asc;
@@ -262,6 +445,17 @@ function setSort(k, t) {
   render();
 }
 
+function setDivSort(k, t) {
+  if (divSort.k === k) divSort.asc = !divSort.asc;
+  else divSort = { k, t, asc: t !== 'num' };
+  renderDivs();
+}
+
+function setBondSort(k, t) {
+  if (bondSort.k === k) bondSort.asc = !bondSort.asc;
+  else bondSort = { k, t, asc: t !== 'num' };
+  renderBonds();
+}
 function onEdit(t, field, raw, tr, cVal, cRub, cPct) {
   const v = parseFloat(raw.replace(',', '.'));
   if (!port[t]) port[t] = { qty: 0, avg: 0 };
@@ -287,10 +481,7 @@ function render() {
     (q.name.toLowerCase().includes(s) || q.ticker.toLowerCase().includes(s)) &&
     (!oFav || favs.has(q.ticker)) && (!oPort || q.has)
   );
-  const cmp = (a, b) => !sort.k ? 0 : (sort.t === 'num'
-    ? (sort.asc ? num(a[sort.k]) - num(b[sort.k]) : num(b[sort.k]) - num(a[sort.k]))
-    : (sort.asc ? String(a[sort.k]).localeCompare(String(b[sort.k]), 'ru') : String(b[sort.k]).localeCompare(String(a[sort.k]), 'ru')));
-  const sorted = [...list.filter(q => favs.has(q.ticker)).sort(cmp), ...list.filter(q => !favs.has(q.ticker)).sort(cmp)];
+  const sorted = [...sortArray(list.filter(q => favs.has(q.ticker)), sort), ...sortArray(list.filter(q => !favs.has(q.ticker)), sort)];
 
   const tbody = document.getElementById('tbody');
   tbody.innerHTML = '';
@@ -340,11 +531,90 @@ function render() {
   });
 }
 
+function renderDivs() {
+  const s = document.getElementById('searchDivs').value.toLowerCase();
+  const onlyMy = document.getElementById('onlyMyDivs').checked;
+  let list = dividends.filter(d => {
+    const matchText = d.name.toLowerCase().includes(s) || d.ticker.toLowerCase().includes(s);
+    const isMine = favs.has(d.ticker) || (port[d.ticker] && port[d.ticker].qty > 0);
+    return matchText && (!onlyMy || isMine);
+  });
+  list = sortArray(list, divSort);
+
+  const tbody = document.getElementById('divsBody');
+  tbody.innerHTML = '';
+  list.forEach(d => {
+    const tr = document.createElement('tr');
+    if (port[d.ticker] && port[d.ticker].qty > 0) tr.classList.add('has-pos');
+    else if (favs.has(d.ticker)) tr.classList.add('fav-row');
+
+    const cells = [
+      { v: d.name, bold: true },
+      { v: d.ticker },
+      { v: d.period },
+      { v: d.div_rub, bold: true },
+      { v: d.div_yield, cls: num(d.div_yield) >= 10 ? 'pos' : '' },
+      { v: d.buy_before, bold: true },
+      { v: d.reg_date },
+      { v: d.pay_date },
+      { v: d.price }
+    ];
+    cells.forEach(c => {
+      const td = document.createElement('td');
+      td.innerText = c.v || '—';
+      if (c.bold) td.style.fontWeight = 'bold';
+      if (c.cls) td.className = c.cls;
+      tr.appendChild(td);
+    });
+    tbody.appendChild(tr);
+  });
+}
+
+function renderBonds() {
+  const s = document.getElementById('searchBonds').value.toLowerCase();
+  const raw = bondsData[currentBondType] || new Array();
+  let list = raw.filter(b =>
+    b.name.toLowerCase().includes(s) || (b.rating && b.rating.toLowerCase().includes(s))
+  );
+  list = sortArray(list, bondSort);
+
+  const tbody = document.getElementById('bondsBody');
+  tbody.innerHTML = '';
+  list.forEach(b => {
+    const tr = document.createElement('tr');
+    const tdName = document.createElement('td'); tdName.style.fontWeight = 'bold'; tdName.innerText = b.name; tdName.title = b.name;
+    const tdRat = document.createElement('td');
+    tdRat.innerHTML = b.rating ? `<span class="badge">${b.rating}</span>` : '—';
+
+    const vals = [
+      { v: b.ytm, cls: 'pos' },
+      { v: b.coupon_rate },
+      { v: b.price },
+      { v: b.coupon_rub },
+      { v: b.freq },
+      { v: b.nkd },
+      { v: b.maturity },
+      { v: b.duration },
+      { v: b.coupon_date },
+      { v: b.volume }
+    ];
+    tr.appendChild(tdName);
+    tr.appendChild(tdRat);
+    vals.forEach(item => {
+      const td = document.createElement('td');
+      td.innerText = item.v || '—';
+      if (item.cls && item.v && item.v !== '-') td.className = item.cls;
+      tr.appendChild(td);
+    });
+    tbody.appendChild(tr);
+  });
+}
+
 async function initUserData() {
   try {
     const res = await fetch('/api/user-data');
     const serverData = await res.json();
-    favs = new Set(serverData.favorites || []);
+    favs = new Set(serverData.favorites || new Array());
     port = serverData.portfolio || {};
   } catch (e) {
     favs = new Set(JSON.parse(localStorage.getItem('moex_favorites') || '[]'));
@@ -360,16 +630,241 @@ async function loadQuotes() {
     quotes = json.data;
     document.getElementById('status').innerText = 'Обновлено: ' + json.updated_at + ' | Акций: ' + quotes.length;
     updateSummary(); render();
+    drawMarketMap();
     if (chartVisible) loadHistoryChart();
   } catch (e) {
     document.getElementById('status').innerText = 'Ошибка связи с сервером...';
   }
 }
 
+async function loadDividends() {
+  try {
+    const res = await fetch('/api/dividends');
+    const json = await res.json();
+    dividends = json.data || new Array();
+    renderDivs();
+  } catch (e) { console.error(e); }
+}
+
+async function loadBonds() {
+  try {
+    const res = await fetch('/api/bonds');
+    const json = await res.json();
+    bondsData.ofz = json.ofz || new Array();
+    bondsData.corp = json.corp || new Array();
+    document.getElementById('ofzCnt').innerText = bondsData.ofz.length;
+    document.getElementById('corpCnt').innerText = bondsData.corp.length;
+    renderBonds();
+  } catch (e) { console.error(e); }
+}
+
+let newsItems = new Array();
+let newsFilter = 'all', newsCollapsed = false;
+
+function setNewsFilter(src, btn) {
+  newsFilter = src;
+  document.querySelectorAll('.news-filters .n-chip').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderNews();
+}
+
+function toggleNews() {
+  newsCollapsed = !newsCollapsed;
+  document.getElementById('newsList').style.display = newsCollapsed ? 'none' : 'flex';
+  document.getElementById('newsToggleBtn').innerText = newsCollapsed ? 'Развернуть' : 'Свернуть';
+}
+
+function renderNews() {
+  const box = document.getElementById('newsList');
+  const filtered = newsItems.filter(n => newsFilter === 'all' || n.source.includes(newsFilter));
+  if (filtered.length === 0) {
+    box.innerHTML = '<div style="font-size:12px; color:#888;">Нет свежих новостей по выбранному фильтру</div>';
+    return;
+  }
+  box.innerHTML = filtered.map(n => `
+    <div class="news-item">
+      <span class="news-time">${n.time || '—'}</span>
+      <span class="news-src">${n.source}</span>
+      <a class="news-link" href="${n.link}" target="_blank" rel="noopener">${n.title}</a>
+    </div>
+  `).join('');
+}
+
+async function loadNews() {
+  try {
+    const res = await fetch('/api/news');
+    const json = await res.json();
+    newsItems = json.data || new Array();
+    renderNews();
+  } catch (e) { console.error(e); }
+}
+
+let mapPeriod = 'change_day', mapScope = 'market', mapCollapsed = false;
+let mapRects = new Array();
+
+function setMapPeriod(p, btn) {
+  mapPeriod = p;
+  document.querySelectorAll('#mapPeriodFilters .n-chip').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  drawMarketMap();
+}
+
+function setMapScope(sc, btn) {
+  mapScope = sc;
+  document.querySelectorAll('#mapScopeFilters .n-chip').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  drawMarketMap();
+}
+
+function toggleMap() {
+  mapCollapsed = !mapCollapsed;
+  document.getElementById('mapBody').style.display = mapCollapsed ? 'none' : 'block';
+  document.getElementById('mapToggleBtn').innerText = mapCollapsed ? 'Развернуть' : 'Свернуть';
+  if (!mapCollapsed) drawMarketMap();
+}
+
+function tileColor(chg) {
+  if (!isFinite(chg) || Math.abs(chg) < 0.05) return '#64748b';
+  const intensity = Math.min(Math.abs(chg) / 4.5, 1);
+  if (chg > 0) {
+    // От светло-зелёного при слабом росте до тёмно-изумрудного при сильном росте
+    const r = Math.round(92 - 78 * intensity);
+    const g = Math.round(184 - 104 * intensity);
+    const b = Math.round(112 - 64 * intensity);
+    return `rgb(${r},${g},${b})`;
+  } else {
+    // От светло-алого при слабом падении до тёмно-бордового при сильном падении
+    const r = Math.round(224 - 104 * intensity);
+    const g = Math.round(96 - 78 * intensity);
+    const b = Math.round(96 - 78 * intensity);
+    return `rgb(${r},${g},${b})`;
+  }
+}
+
+function sliceTreemap(items, x, y, w, h, out) {
+  if (!items.length || w <= 0 || h <= 0) return;
+  if (items.length === 1) {
+    out.push({ ...items[0], x, y, w, h });
+    return;
+  }
+  const total = items.reduce((s, it) => s + it.weight, 0);
+  if (total <= 0) return;
+
+  let acc = 0, split = 1;
+  for (let i = 0; i < items.length - 1; i++) {
+    acc += items[i].weight;
+    split = i + 1;
+    if (acc >= total * 0.5) break;
+  }
+  const ratio = acc / total;
+  const left = items.slice(0, split);
+  const right = items.slice(split);
+
+  if (w >= h) {
+    const w1 = w * ratio;
+    sliceTreemap(left, x, y, w1, h, out);
+    sliceTreemap(right, x + w1, y, w - w1, h, out);
+  } else {
+    const h1 = h * ratio;
+    sliceTreemap(left, x, y, w, h1, out);
+    sliceTreemap(right, x, y + h1, w, h - h1, out);
+  }
+}
+
+function drawMarketMap() {
+  if (mapCollapsed) return;
+  const canvas = document.getElementById('marketMap');
+  if (!canvas) return;
+  const dpr = window.devicePixelRatio || 1;
+  const cssW = canvas.clientWidth || 800;
+  const cssH = canvas.clientHeight || 280;
+  canvas.width = Math.round(cssW * dpr);
+  canvas.height = Math.round(cssH * dpr);
+
+  const ctx = canvas.getContext('2d');
+  ctx.scale(dpr, dpr);
+  ctx.clearRect(0, 0, cssW, cssH);
+
+  let pool = quotes.map(q => {
+    const m = metrics(q);
+    const cap = num(q.cap_rub);
+    const w = mapScope === 'mine' ? (m.has ? m.val : (favs.has(q.ticker) ? Math.max(cap, 1) : 0)) : (cap > 0 ? cap : 1);
+    return {
+      ticker: q.ticker,
+      name: q.name,
+      chgStr: q[mapPeriod] || '0%',
+      chg: num(q[mapPeriod]),
+      weight: w
+    };
+  });
+
+  if (mapScope === 'mine') {
+    pool = pool.filter(it => favs.has(it.ticker) || (port[it.ticker] && port[it.ticker].qty > 0));
+  } else {
+    pool = pool.filter(it => it.weight > 0).sort((a, b) => b.weight - a.weight).slice(0, 40);
+  }
+
+  mapRects = new Array();
+  if (!pool.length) {
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '13px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('Нет бумаг для отображения (добавьте акции в портфель или избранное)', cssW / 2, cssH / 2);
+    return;
+  }
+
+  pool.sort((a, b) => b.weight - a.weight);
+  sliceTreemap(pool, 0, 0, cssW, cssH, mapRects);
+
+  mapRects.forEach(r => {
+    ctx.fillStyle = tileColor(r.chg);
+    ctx.fillRect(r.x, r.y, r.w, r.h);
+    ctx.strokeStyle = '#0f172a';
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(r.x + 0.5, r.y + 0.5, Math.max(0, r.w - 1), Math.max(0, r.h - 1));
+
+    if (r.w > 34 && r.h > 22) {
+      const fSize = Math.max(10, Math.min(18, Math.floor(Math.min(r.w / 4.2, r.h / 2.3))));
+      ctx.fillStyle = '#ffffff';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.font = `bold ${fSize}px sans-serif`;
+
+      if (r.h > 38 && r.w > 46) {
+        ctx.fillText(r.ticker, r.x + r.w / 2, r.y + r.h / 2 - fSize * 0.55, r.w - 6);
+        ctx.font = `${Math.max(9, fSize - 2)}px sans-serif`;
+        ctx.fillStyle = 'rgba(255,255,255,0.9)';
+        ctx.fillText(r.chgStr, r.x + r.w / 2, r.y + r.h / 2 + fSize * 0.6, r.w - 6);
+      } else {
+        ctx.fillText(r.ticker, r.x + r.w / 2, r.y + r.h / 2, r.w - 4);
+      }
+    }
+  });
+}
+
+document.getElementById('marketMap').addEventListener('click', (e) => {
+  const rect = e.target.getBoundingClientRect();
+  const cx = e.clientX - rect.left;
+  const cy = e.clientY - rect.top;
+  const hit = mapRects.find(r => cx >= r.x && cx <= r.x + r.w && cy >= r.y && cy <= r.y + r.h);
+  if (hit) {
+    const sInput = document.getElementById('search');
+    sInput.value = (sInput.value.toUpperCase() === hit.ticker) ? '' : hit.ticker;
+    render();
+  }
+});
+
+window.addEventListener('resize', () => { if (currentTab === 'shares') drawMarketMap(); });
+
 async function start() {
   await initUserData();
   await loadQuotes();
+  loadDividends();
+  loadBonds();
+  loadNews()
   setInterval(loadQuotes, 15000);
+  setInterval(loadBonds, 300000);
+  setInterval(loadNews, 300000);
 }
 
 if ('serviceWorker' in navigator) {

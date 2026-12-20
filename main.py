@@ -1,3 +1,7 @@
+import urllib3
+urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
+import xml.etree.ElementTree as ET
+from email.utils import parsedate_to_datetime
 import os
 import json
 import time
@@ -12,7 +16,11 @@ from apscheduler.schedulers.background import BackgroundScheduler
 from contextlib import asynccontextmanager
 
 BASE_URL = "https://smart-lab.ru"
-FULL_URL = BASE_URL + "/q/shares/"
+SHARES_URL = BASE_URL + "/q/shares/"
+DIVS_URL = BASE_URL + "/dividends/"
+OFZ_URL = BASE_URL + "/q/ofz/"
+CORP_URL = BASE_URL + "/q/bonds/"
+
 DATA_FILE = "user_data.json"
 HISTORY_FILE = "portfolio_history.json"
 
@@ -20,11 +28,18 @@ HEADERS = {
     "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
 }
 
-quotes_cache = {
-    "updated_at": "Ожидание первого обновления...",
-    "data": []
-}
+quotes_cache = {"updated_at": "Ожидание...", "data": []}
+divs_cache = {"updated_at": "Ожидание...", "data": []}
+bonds_cache = {"updated_at": "Ожидание...", "ofz": [], "corp": []}
+NEWS_FEEDS = [
+    ("Мосбиржа", "https://moex.com" + "/export/news.aspx?cat=100"),
+    ("Ведомости · Финансы", "https://vedomosti.ru" + "/rss/rubric/finance"),
+    ("Ведомости · Экономика", "https://vedomosti.ru" + "/rss/rubric/economics"),
+    ("Smart-Lab", "https://smart-lab.ru" + "/news/rss/"),
+    ("Мировые рынки", "https://google.com" + "/rss/headlines/section/topic/BUSINESS?hl=ru&gl=RU&ceid=RU:ru"),
+]
 
+news_cache = {"updated_at": "Ожидание...", "data": []}
 
 def load_json(path: str, default):
     if os.path.exists(path):
@@ -52,6 +67,13 @@ def parse_price(val: str) -> float:
         return float(cleaned)
     except ValueError:
         return 0.0
+
+
+def fetch_soup(url: str):
+    response = requests.get(url, headers=HEADERS, timeout=12)
+    response.raise_for_status()
+    response.encoding = "utf-8"
+    return BeautifulSoup(response.text, "html.parser")
 
 
 def record_portfolio_snapshot(quotes_list: list):
@@ -94,21 +116,14 @@ def record_portfolio_snapshot(quotes_list: list):
         history.append(snapshot)
 
     save_json(HISTORY_FILE, history)
-
-
 def update_quotes_job():
     try:
-        response = requests.get(FULL_URL, headers=HEADERS, timeout=10)
-        response.raise_for_status()
-        response.encoding = 'utf-8'
-        soup = BeautifulSoup(response.text, "html.parser")
-
+        soup = fetch_soup(SHARES_URL)
         table = soup.find("table", class_="simple-little-table")
         if not table:
             tables = soup.find_all("table")
             if tables:
                 table = max(tables, key=lambda t: len(t.find_all("tr")))
-
         if not table:
             return
 
@@ -116,7 +131,6 @@ def update_quotes_job():
         for row in table.find_all("tr")[1:]:
             raw_cols = [col.get_text(strip=True) for col in row.find_all(["td", "th"])]
             cols = [c for c in raw_cols if c != ""]
-
             if len(cols) >= 10 and cols[0].isdigit():
                 parsed_data.append({
                     "name": cols[1],
@@ -134,17 +148,202 @@ def update_quotes_job():
             quotes_cache["data"] = parsed_data
             quotes_cache["updated_at"] = time.strftime("%H:%M:%S")
             record_portfolio_snapshot(parsed_data)
-            print(f"[{quotes_cache['updated_at']}] Обновлено {len(parsed_data)} котировок")
-
+            print(f"[{quotes_cache['updated_at']}] Акции: {len(parsed_data)}")
     except Exception as e:
-        print(f"Ошибка при парсинге: {e}")
+        print(f"Ошибка парсинга акций: {e}")
 
 
+def update_dividends_job():
+    try:
+        soup = fetch_soup(DIVS_URL)
+        tables = soup.find_all("table")
+        parsed_divs = []
+        seen = set()
+
+        for table in tables:
+            headers = [th.get_text(" ", strip=True).lower() for th in table.find_all("th")]
+            if not any("дивиденд" in h for h in headers):
+                continue
+
+            for row in table.find_all("tr")[1:]:
+                cols = [td.get_text(" ", strip=True) for td in row.find_all("td")]
+                if len(cols) < 8:
+                    continue
+                name = cols[0]
+                ticker = cols[1]
+                period = cols[2]
+                div_rub = cols[3]
+                div_yield = cols[4]
+                buy_before = cols[6]
+                reg_date = cols[7]
+                pay_date = cols[8] if len(cols) > 8 else ""
+                price = cols[9] if len(cols) > 9 else ""
+
+                if not ticker or not div_rub:
+                    continue
+                key = f"{ticker}_{period}_{buy_before}"
+                if key in seen:
+                    continue
+                seen.add(key)
+
+                parsed_divs.append({
+                    "name": name,
+                    "ticker": ticker,
+                    "period": period,
+                    "div_rub": div_rub,
+                    "div_yield": div_yield,
+                    "buy_before": buy_before,
+                    "reg_date": reg_date,
+                    "pay_date": pay_date,
+                    "price": price
+                })
+
+        if parsed_divs:
+            divs_cache["data"] = parsed_divs
+            divs_cache["updated_at"] = time.strftime("%H:%M:%S")
+            print(f"[{divs_cache['updated_at']}] Дивиденды: {len(parsed_divs)}")
+    except Exception as e:
+        print(f"Ошибка парсинга дивидендов: {e}")
+
+
+def parse_bonds_page(url: str):
+    soup = fetch_soup(url)
+    table = soup.find("table", class_="simple-little-table")
+    if not table:
+        tables = soup.find_all("table")
+        if tables:
+            table = max(tables, key=lambda t: len(t.find_all("tr")))
+    if not table:
+        return []
+
+    header_row = table.find("tr")
+    headers = [th.get_text(" ", strip=True).lower() for th in header_row.find_all(["th", "td"])]
+
+    def find_col(keywords, default_idx=-1):
+        for idx, h in enumerate(headers):
+            if any(k in h for k in keywords):
+                return idx
+        return default_idx
+
+    idx_name = find_col(["имя", "название"], 1)
+    idx_mat = find_col(["погаш"], 2)
+    idx_dur = find_col(["дюр"], 3)
+    idx_ytm = find_col(["доходн"], 4)
+    idx_coup_rate = find_col(["ставка"], 6)
+    idx_rating = find_col(["рейт"], -1)
+    idx_vol = find_col(["объем", "объём"], -1)
+    idx_coup_rub = find_col(["купон, руб", "купон"], -1)
+    idx_freq = find_col(["частота"], -1)
+    idx_nkd = find_col(["нкд"], -1)
+    idx_price = find_col(["цена"], -1)
+    idx_coup_date = find_col(["дата купона"], -1)
+
+    result = []
+    for row in table.find_all("tr")[1:]:
+        cols = [td.get_text(" ", strip=True) for td in row.find_all(["td", "th"])]
+        if len(cols) < 6 or not cols[0].isdigit():
+            continue
+
+        def get_val(idx):
+            return cols[idx] if 0 <= idx < len(cols) else ""
+
+        result.append({
+            "name": get_val(idx_name),
+            "maturity": get_val(idx_mat),
+            "duration": get_val(idx_dur),
+            "ytm": get_val(idx_ytm),
+            "coupon_rate": get_val(idx_coup_rate),
+            "rating": get_val(idx_rating) if idx_rating != -1 else "ОФЗ",
+            "coupon_rub": get_val(idx_coup_rub),
+            "freq": get_val(idx_freq),
+            "nkd": get_val(idx_nkd),
+            "price": get_val(idx_price),
+            "coupon_date": get_val(idx_coup_date),
+            "volume": get_val(idx_vol)
+        })
+    return result
+def update_bonds_job():
+    try:
+        ofz = parse_bonds_page(OFZ_URL)
+        corp = parse_bonds_page(CORP_URL)
+        if ofz:
+            bonds_cache["ofz"] = ofz
+        if corp:
+            bonds_cache["corp"] = corp
+        if ofz or corp:
+            bonds_cache["updated_at"] = time.strftime("%H:%M:%S")
+            print(f"[{bonds_cache['updated_at']}] ОФЗ: {len(ofz)}, Корп: {len(corp)}")
+    except Exception as e:
+        print(f"Ошибка парсинга облигаций: {e}")
+
+def update_news_job():
+    items = []
+    seen_titles = set()
+    for source_name, url in NEWS_FEEDS:
+        try:
+            resp = requests.get(url, headers=HEADERS, timeout=12, verify=False)
+            resp.raise_for_status()
+            soup = BeautifulSoup(resp.content, "html.parser")
+            found = soup.find_all("item")
+            print(f"RSS {source_name}: найдено {len(found)} элементов")
+
+            for item in found[:8]:
+                title_el = item.find("title")
+                if not title_el:
+                    continue
+                title = title_el.get_text(strip=True)
+                if not title or title in seen_titles:
+                    continue
+                seen_titles.add(title)
+
+                link = "#"
+                link_el = item.find("link")
+                if link_el:
+                    txt = link_el.get_text(strip=True)
+                    if txt.startswith("http"):
+                        link = txt
+                    elif link_el.next_sibling and str(link_el.next_sibling).strip().startswith("http"):
+                        link = str(link_el.next_sibling).strip()
+
+                ts = 0
+                time_str = ""
+                pub_el = item.find("pubdate")
+                if pub_el and pub_el.get_text(strip=True):
+                    try:
+                        dt = parsedate_to_datetime(pub_el.get_text(strip=True))
+                        ts = dt.timestamp()
+                        time_str = dt.strftime("%H:%M")
+                    except Exception:
+                        pass
+
+                items.append({
+                    "source": source_name,
+                    "title": title,
+                    "link": link,
+                    "time": time_str,
+                    "ts": ts
+                })
+        except Exception as e:
+            print(f"Ошибка RSS ({source_name}): {e}")
+
+    if items:
+        items.sort(key=lambda x: x["ts"], reverse=True)
+        news_cache["data"] = items[:30]
+        news_cache["updated_at"] = time.strftime("%H:%M:%S")
+        print(f"[{news_cache['updated_at']}] Итого новостей в кэше: {len(news_cache['data'])}")
+              
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     update_quotes_job()
+    update_dividends_job()
+    update_bonds_job()
+    update_news_job()
+
     scheduler = BackgroundScheduler()
-    scheduler.add_job(update_quotes_job, 'interval', seconds=30)
+    scheduler.add_job(update_quotes_job, "interval", seconds=30)
+    scheduler.add_job(update_bonds_job, "interval", minutes=5)
+    scheduler.add_job(update_dividends_job, "interval", minutes=30)
+    scheduler.add_job(update_news_job, "interval", minutes=5)
     scheduler.start()
     yield
     scheduler.shutdown()
@@ -152,14 +351,12 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(title="MOEX Quotes Service", lifespan=lifespan)
 
-# Разрешаем запросы с любых доменов и из мобильных обёрток (Capacitor/TWA)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
     allow_methods=["*"],
     allow_headers=["*"],
 )
-
 
 def serve_static_if_exists(filename: str, media_type: str = None):
     if os.path.exists(filename):
@@ -172,7 +369,6 @@ async def read_root():
     return FileResponse("index.html")
 
 
-# --- Маршруты для PWA и Android ---
 @app.get("/manifest.json")
 async def get_manifest():
     return serve_static_if_exists("manifest.json", media_type="application/manifest+json")
@@ -193,11 +389,23 @@ async def get_icon_512():
     return serve_static_if_exists("icon-512.png", media_type="image/png")
 
 
-# --- API котировок и портфеля ---
 @app.get("/api/quotes")
 async def get_quotes():
     return JSONResponse(content=quotes_cache)
 
+
+@app.get("/api/dividends")
+async def get_dividends():
+    return JSONResponse(content=divs_cache)
+
+
+@app.get("/api/bonds")
+async def get_bonds():
+    return JSONResponse(content=bonds_cache)
+
+@app.get("/api/news")
+async def get_news():
+    return JSONResponse(content=news_cache)
 
 @app.get("/api/user-data")
 async def api_get_user_data():
