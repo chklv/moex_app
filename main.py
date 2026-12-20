@@ -25,7 +25,9 @@ DATA_FILE = "user_data.json"
 HISTORY_FILE = "portfolio_history.json"
 
 HEADERS = {
-    "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+    "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+    "Cache-Control": "no-cache",
+    "Pragma": "no-cache"
 }
 
 quotes_cache = {"updated_at": "Ожидание...", "data": []}
@@ -135,22 +137,61 @@ def update_quotes_job():
         if not table:
             return
 
+        # Определяем индексы колонок динамически по заголовку таблицы
+        header_row = table.find("tr")
+        headers = [th.get_text(" ", strip=True).lower() for th in header_row.find_all(["th", "td"])]
+
+        def find_col(keywords, default_idx):
+            for idx, h in enumerate(headers):
+                if any(k in h for k in keywords):
+                    return idx
+            return default_idx
+
+        idx_num = 0
+        idx_name = find_col(["название"], 1)
+        idx_ticker = find_col(["тикер"], 2)
+        idx_price = find_col(["цена"], 3)
+        idx_chg_day = find_col(["изм, %", "изм,%"], 4)
+        idx_vol = find_col(["объем", "объём"], 5)
+        idx_time = find_col(["время"], 6)
+        idx_chg_week = find_col(["1 нед"], 7)
+        idx_chg_month = find_col(["1 м"], 8)
+        idx_cap = find_col(["капит-я млрд руб", "капит"], 11)
+
         parsed_data = []
         for row in table.find_all("tr")[1:]:
-            raw_cols = [col.get_text(strip=True) for col in row.find_all(["td", "th"])]
-            cols = [c for c in raw_cols if c != ""]
-            if len(cols) >= 10 and cols[0].isdigit():
-                parsed_data.append({
-                    "name": cols[1],
-                    "ticker": cols[2],
-                    "price": cols[3],
-                    "change_day": cols[4],
-                    "volume": cols[5],
-                    "time": cols[6],
-                    "change_week": cols[7],
-                    "change_month": cols[8],
-                    "cap_rub": cols[11] if len(cols) > 11 else ""
-                })
+            # НЕ удаляем пустые ячейки, чтобы сохранить сетку столбцов
+            cols = [col.get_text(" ", strip=True) for col in row.find_all(["td", "th"])]
+            
+            # Проверяем, что это строка с акцией (первая ячейка — номер, и хватает колонок до цены)
+            if len(cols) <= idx_price or not cols[idx_num].isdigit():
+                continue
+
+            def get_val(idx):
+                return cols[idx] if 0 <= idx < len(cols) else ""
+
+            ticker = get_val(idx_ticker)
+            raw_price = get_val(idx_price)
+
+            # У неликвидных акций без сделок вместо цены стоит "0%" или пустота
+            if not ticker or "%" in raw_price or raw_price in ("", "—", "-"):
+                price_clean = "0"
+                chg_day = raw_price if "%" in raw_price else get_val(idx_chg_day)
+            else:
+                price_clean = raw_price
+                chg_day = get_val(idx_chg_day)
+
+            parsed_data.append({
+                "name": get_val(idx_name),
+                "ticker": ticker,
+                "price": price_clean,
+                "change_day": chg_day,
+                "volume": get_val(idx_vol),
+                "time": get_val(idx_time),
+                "change_week": get_val(idx_chg_week),
+                "change_month": get_val(idx_chg_month),
+                "cap_rub": get_val(idx_cap)
+            })
 
         if parsed_data:
             quotes_cache["data"] = parsed_data
@@ -443,18 +484,16 @@ def update_macro_job():
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    update_quotes_job()
-    update_dividends_job()
-    update_bonds_job()
-    update_news_job()
-    update_macro_job()
-
     scheduler = BackgroundScheduler()
-    scheduler.add_job(update_quotes_job, "interval", seconds=30)
-    scheduler.add_job(update_bonds_job, "interval", minutes=5)
-    scheduler.add_job(update_dividends_job, "interval", minutes=30)
-    scheduler.add_job(update_news_job, "interval", minutes=5)
-    scheduler.add_job(update_macro_job, "interval", minutes=1)
+    now = datetime.now()
+
+    # next_run_time=now запускает задачи сразу при старте в фоновых потоках
+    scheduler.add_job(update_quotes_job, "interval", seconds=30, next_run_time=now)
+    scheduler.add_job(update_bonds_job, "interval", minutes=5, next_run_time=now)
+    scheduler.add_job(update_dividends_job, "interval", minutes=30, next_run_time=now)
+    scheduler.add_job(update_news_job, "interval", minutes=5, next_run_time=now)
+    scheduler.add_job(update_macro_job, "interval", minutes=1, next_run_time=now)
+
     scheduler.start()
     yield
     scheduler.shutdown()
