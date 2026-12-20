@@ -1,48 +1,58 @@
-const CACHE_NAME = 'moex-app-v1';
-const ASSETS = [
+const CACHE_NAME = 'moex-app-v2';
+
+// Список статических файлов для минимальной работы PWA
+const STATIC_ASSETS = [
   '/',
   '/manifest.json',
   '/icon-192.png',
   '/icon-512.png'
 ];
 
-// Установка: кэшируем оболочку приложения
+// 1. Установка Service Worker и активация без ожидания закрытия вкладок
 self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS)).catch(() => {})
-  );
   self.skipWaiting();
+  event.waitUntil(
+    caches.open(CACHE_NAME).then((cache) => {
+      return cache.addAll(STATIC_ASSETS);
+    })
+  );
 });
 
-// Активация: удаляем старые версии кэша при обновлении кода
+// 2. Очистка устаревших кэшей при обновлении версии
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(
-        keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key))
-      )
-    )
+    caches.keys().then((cacheNames) => {
+      return Promise.all(
+        cacheNames
+          .filter((name) => name !== CACHE_NAME)
+          .map((name) => caches.delete(name))
+      );
+    }).then(() => self.clients.claim())
   );
-  self.clients.claim();
 });
 
-// Перехват запросов: API всегда берём из сети, интерфейс — из сети с откатом в кэш
+// 3. Перехват сетевых запросов
 self.addEventListener('fetch', (event) => {
-  if (event.request.method !== 'GET') return;
+  const url = new URL(event.request.url);
 
-  // Свежие котировки и данные портфеля не кэшируем
-  if (event.request.url.includes('/api/')) {
-    event.respondWith(fetch(event.request));
+  // Все API-запросы (/api/quotes, /api/macro и др.) и POST-запросы
+  // ВСЕГДА идут напрямую на сервер FastAPI без кэширования
+  if (url.pathname.startsWith('/api/') || event.request.method !== 'GET') {
+    event.respondWith(fetch(event.request, { cache: 'no-store' }));
     return;
   }
 
-  // Для страниц и иконок: сначала сеть (чтобы получать обновления), при потере связи — кэш
+  // Для HTML и статики используем стратегию Network First (сначала свежий файл с диска, если сервер недоступен — из кэша)
   event.respondWith(
     fetch(event.request)
-      .then((response) => {
-        const clone = response.clone();
-        caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
-        return response;
+      .then((networkResponse) => {
+        if (networkResponse && networkResponse.status === 200) {
+          const responseClone = networkResponse.clone();
+          caches.open(CACHE_NAME).then((cache) => {
+            cache.put(event.request, responseClone);
+          });
+        }
+        return networkResponse;
       })
       .catch(() => caches.match(event.request))
   );

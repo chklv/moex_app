@@ -8,6 +8,7 @@ import time
 import requests
 import uvicorn
 from datetime import datetime
+from zoneinfo import ZoneInfo
 from bs4 import BeautifulSoup
 from fastapi import FastAPI, Body
 from fastapi.middleware.cors import CORSMiddleware
@@ -38,7 +39,7 @@ NEWS_FEEDS = [
     ("Ведомости · Финансы", "https://vedomosti.ru" + "/rss/rubric/finance"),
     ("Ведомости · Экономика", "https://vedomosti.ru" + "/rss/rubric/economics"),
     ("Smart-Lab", "https://smart-lab.ru" + "/news/rss/"),
-    ("Мировые рынки", "https://google.com" + "/rss/headlines/section/topic/BUSINESS?hl=ru&gl=RU&ceid=RU:ru"),
+    ("Мировые рынки", "https://news." + "https://google.com"),
 ]
 
 news_cache = {"updated_at": "Ожидание...", "data": []}
@@ -126,9 +127,60 @@ def record_portfolio_snapshot(quotes_list: list):
         history.append(snapshot)
 
     save_json(HISTORY_FILE, history)
+
+def fetch_moex_weekend_prices() -> dict:
+    """Получает актуальные цены с Московской биржи (включая сессию выходного дня)."""
+    base = "https://iss." + "moex.com"
+    path = "/iss/engines/stock/markets/shares/boards/TQBR/securities.json"
+    query = (
+        "?iss.meta=off&iss.only=marketdata,securities"
+        "&securities.columns=SECID,PREVPRICE"
+        "&marketdata.columns=SECID,LAST,LCURRENTPRICE,LASTTOPREVPRICE,VALTODAY,SYSTIME"
+    )
+    url = base + path + query
+    try:
+        resp = requests.get(url, headers=HEADERS, timeout=10, verify=False)
+        resp.raise_for_status()
+        js = resp.json()
+
+        prev_map = {
+            r[0]: r[1]
+            for r in js.get("securities", {}).get("data", [])
+            if r[1] is not None
+        }
+        moex_map = {}
+
+        for r in js.get("marketdata", {}).get("data", []):
+            secid, last, lcurrent, chg, val_today, systime = r
+            price = last if last is not None else (lcurrent if lcurrent is not None else prev_map.get(secid))
+            if price is not None:
+                sign = "+" if (chg is not None and float(chg) > 0) else ""
+                chg_str = f"{sign}{float(chg):.2f}%" if chg is not None else "0.00%"
+                vol_mln = f"{round(float(val_today) / 1_000_000):,}".replace(",", " ") if val_today else "0"
+                time_str = systime.split(" ")[1] if (systime and " " in systime) else ""
+
+                moex_map[secid] = {
+                    "price": str(price),
+                    "change_day": chg_str,
+                    "volume": vol_mln,
+                    "time": time_str
+                }
+        print(f"MOEX TQBR загружено бумаг: {len(moex_map)}")
+        return moex_map
+    except Exception as e:
+        print(f"Ошибка получения выходных котировок MOEX: {e}")
+        return {}
+
 def update_quotes_job():
     try:
-        soup = fetch_soup(SHARES_URL)
+        # Определяем текущий день недели по Москве (5 = суббота, 6 = воскресенье)
+        msk_now = datetime.now(ZoneInfo("Europe/Moscow"))
+        is_weekend = msk_now.weekday() in (5, 6)
+
+        # Если выходной — заранее забираем актуальные сделки с Мосбиржи
+        moex_weekend = fetch_moex_weekend_prices() if is_weekend else {}
+
+        soup = fetch_soup(f"{SHARES_URL}?_={int(time.time())}")
         table = soup.find("table", class_="simple-little-table")
         if not table:
             tables = soup.find_all("table")
@@ -137,7 +189,6 @@ def update_quotes_job():
         if not table:
             return
 
-        # Определяем индексы колонок динамически по заголовку таблицы
         header_row = table.find("tr")
         headers = [th.get_text(" ", strip=True).lower() for th in header_row.find_all(["th", "td"])]
 
@@ -160,10 +211,7 @@ def update_quotes_job():
 
         parsed_data = []
         for row in table.find_all("tr")[1:]:
-            # НЕ удаляем пустые ячейки, чтобы сохранить сетку столбцов
             cols = [col.get_text(" ", strip=True) for col in row.find_all(["td", "th"])]
-            
-            # Проверяем, что это строка с акцией (первая ячейка — номер, и хватает колонок до цены)
             if len(cols) <= idx_price or not cols[idx_num].isdigit():
                 continue
 
@@ -171,36 +219,49 @@ def update_quotes_job():
                 return cols[idx] if 0 <= idx < len(cols) else ""
 
             ticker = get_val(idx_ticker)
-            raw_price = get_val(idx_price)
+            if not ticker:
+                continue
 
-            # У неликвидных акций без сделок вместо цены стоит "0%" или пустота
-            if not ticker or "%" in raw_price or raw_price in ("", "—", "-"):
+            raw_price = get_val(idx_price)
+            if "%" in raw_price or raw_price in ("", "—", "-"):
                 price_clean = "0"
                 chg_day = raw_price if "%" in raw_price else get_val(idx_chg_day)
             else:
                 price_clean = raw_price
                 chg_day = get_val(idx_chg_day)
 
+            volume = get_val(idx_vol)
+            trade_time = get_val(idx_time)
+
+            # В выходные дни подменяем цену, изменение, объем и время данными с Мосбиржи
+            if is_weekend and ticker in moex_weekend:
+                price_clean = moex_weekend[ticker]["price"]
+                chg_day = moex_weekend[ticker]["change_day"]
+                if moex_weekend[ticker]["volume"] != "0":
+                    volume = moex_weekend[ticker]["volume"]
+                if moex_weekend[ticker]["time"]:
+                    trade_time = moex_weekend[ticker]["time"]
+
             parsed_data.append({
                 "name": get_val(idx_name),
                 "ticker": ticker,
                 "price": price_clean,
                 "change_day": chg_day,
-                "volume": get_val(idx_vol),
-                "time": get_val(idx_time),
+                "volume": volume,
+                "time": trade_time,
                 "change_week": get_val(idx_chg_week),
                 "change_month": get_val(idx_chg_month),
                 "cap_rub": get_val(idx_cap)
             })
 
         if parsed_data:
+            source_label = "MOEX (выходной)" if is_weekend else "Smart-Lab (будни)"
             quotes_cache["data"] = parsed_data
-            quotes_cache["updated_at"] = time.strftime("%H:%M:%S")
+            quotes_cache["updated_at"] = f"{time.strftime('%H:%M:%S')} · {source_label}"
             record_portfolio_snapshot(parsed_data)
             print(f"[{quotes_cache['updated_at']}] Акции: {len(parsed_data)}")
     except Exception as e:
         print(f"Ошибка парсинга акций: {e}")
-
 
 def update_dividends_job():
     try:
