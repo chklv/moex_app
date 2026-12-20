@@ -508,6 +508,9 @@ async def get_quotes():
 async def get_dividends():
     return JSONResponse(content=divs_cache)
 
+@app.get("/api/sectors")
+async def get_sectors():
+    return JSONResponse(content=load_json("sectors.json", {}))
 
 @app.get("/api/bonds")
 async def get_bonds():

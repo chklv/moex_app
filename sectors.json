@@ -1,0 +1,16 @@
+{
+  "Нефтегаз": ["GAZP", "LKOH", "NVTK", "ROSN", "TATN", "SNGSP", "TATNP", "SNGS", "SIBN", "RNFT", "BANEP", "BANE", "KRKN", "KRKNP", "MFGSP", "RUSI", "VJGZ", "VJGZP", "YAKG", "MFGS", "CHGZ", "GAZS"],
+  "Банки": ["SBER", "T", "VTBR", "SBERP", "SVCB", "DOMRF", "CBOM", "BSPB", "MBNK", "USBN", "BSPBP", "AVAN", "PRMB", "RDRB", "KUZB"],
+  "Финансы": ["SBER", "T", "VTBR", "SBERP", "SVCB", "DOMRF", "CBOM", "BSPB", "MBNK", "USBN", "BSPBP", "AVAN", "PRMB", "RDRB", "KUZB"],
+  "Металлургия": ["NLMK", "CHMF", "MAGN", "TRMK", "MTLR", "MTLRP", "EVRZ", "URKZ", "CHMK", "IGST", "IGSTP", "CHKZ"],
+  "Телеком": ["MTSS", "RTKM", "RTKMP", "MGTSP", "VEON-RX", "NSVZ", "TTLK", "BISVP", "MGTS"],
+  "IT": ["VKCO", "YDEX", "POSI", "HEAD", "CNRU", "SOFL", "ASTR", "BTBR", "BAZA", "IVAT", "DATA", "DIAS", "GEMA", "RKKE", "ELMT", "SVET", "NAUK", "SVETP"],
+  "Потребсектор и Ритейл": ["OZON", "X5", "MGNT", "FIXR", "LENT", "VSEH", "BELU", "MVID", "HNFG", "APTK", "OKEY"],
+  "Электроэнергетика": ["IRAO", "HYDR", "ENPG", "UPRO", "MSNG", "ELFV", "TGKA", "OGKB", "TGKN", "TGKB", "SLEN", "MAGE", "KCHE", "YKEN", "KGKCP", "TGKBP", "KGKC", "MAGEP", "YKENP", "KCHEP"],
+  "Химия и удобрения": ["PHOR", "AKRN", "NKNC", "NKNCP", "KZOS", "KZOSP"],
+  "Транспорт": ["AFLT", "TRNFP", "FLOT", "FESH", "WUSH", "GTRK", "NMTP", "DELI", "NKHP", "UTAR"],
+    "Агропром": ["RAGR", "AQUA", "GCHE", "KROT", "ABRD", "KROTP"],
+    "Драгметаллы": ["PLZL", "UGLD", "SELG", "BRZL"],
+  "Машиностроение": ["IRKT", "UWGN", "UNAC", "KMAZ", "SVAV", "ZILL", "GAZAP", "TUZA", "KMEZ", "NFAZ", "ZVEZ", "GAZA", "VSYD", "PAZA", "KRKOP", "OMZZP"],
+  "Строители": ["SMLT", "LSRG", "ETLN", "GLRX", "APRI", "MSTT", "KFBA"]
+}

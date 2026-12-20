@@ -12,6 +12,13 @@
   * { box-sizing: border-box; }
   body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; margin: 16px; background: #f4f5f7; color: #333; -webkit-tap-highlight-color: transparent; }
   .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 12px; flex-wrap: wrap; }
+
+  .macro-bar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 14px; }
+  .macro-card { background: #fff; padding: 10px 14px; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+  .macro-name { font-size: 12px; color: #64748b; font-weight: 600; }
+  .macro-val { font-size: 16px; font-weight: bold; color: #1e293b; font-variant-numeric: tabular-nums; }
+  .macro-chg { font-size: 12px; font-weight: bold; }
+
   .tabs { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
   .tab-btn { padding: 9px 16px; border: 1px solid #cbd5e1; background: #fff; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; color: #334155; transition: 0.15s; }
   .tab-btn.active { background: #2c3e50; color: #fff; border-color: #2c3e50; }
@@ -27,10 +34,35 @@
   .controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
   input[type="text"] { padding: 8px 12px; width: 220px; border: 1px solid #ccc; border-radius: 6px; font-size: 16px; background: #fff; }
   .p-in { width: 76px; padding: 6px; border: 1px solid #dcdde1; border-radius: 4px; text-align: right; font-size: 16px; background: #fff; }
-  .btn-lbl, .action-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-size: 14px; cursor: pointer; background: #fff; padding: 8px 12px; border: 1px solid #ccc; border-radius: 6px; min-height: 38px; user-select: none; }
+  .btn-lbl, .action-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-size: 14px; cursor: pointer; background: #fff; padding: 8px 12px; border: 1px solid #ccc; border-radius: 6px; min-height: 38px; user-select: none; color: #333; }
+  .action-btn:hover { background: #eef2f5; }
   .action-btn:active, .btn-lbl:active { background: #e2e8f0; }
 
-  .table-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; background: #fff; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); max-height: 75vh; }
+  .sec-drop { position: relative; display: inline-flex; }
+  .sec-menu { display: none; position: absolute; top: calc(100% + 4px); left: 0; min-width: 220px; max-height: 280px; overflow-y: auto; background: #fff; border: 1px solid #ccc; border-radius: 8px; box-shadow: 0 6px 16px rgba(0,0,0,0.15); z-index: 100; padding: 4px; }
+  .sec-menu.open { display: block; }
+  .sec-opt { padding: 8px 12px; font-size: 13px; border-radius: 6px; cursor: pointer; color: #333; white-space: nowrap; }
+  .sec-opt:hover { background: #eef2f5; }
+  .sec-opt.active { background: #2c3e50; color: #fff; font-weight: 600; }
+
+  .news-box { background: #fff; padding: 10px 14px; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); margin-bottom: 14px; }
+  .news-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .news-filters { display: flex; gap: 6px; flex-wrap: wrap; }
+  .n-chip { padding: 3px 8px; border: 1px solid #cbd5e1; background: #f8fafc; border-radius: 12px; font-size: 12px; cursor: pointer; color: #334155; }
+  .n-chip.active { background: #2c3e50; color: #fff; border-color: #2c3e50; }
+  .news-list { max-height: 145px; overflow-y: auto; margin-top: 8px; border-top: 1px solid #eee; padding-top: 6px; display: flex; flex-direction: column; gap: 6px; }
+  .news-item { display: flex; align-items: baseline; gap: 8px; font-size: 13px; line-height: 1.35; }
+  .news-time { color: #7f8c8d; font-size: 12px; min-width: 38px; font-variant-numeric: tabular-nums; }
+  .news-src { font-size: 11px; font-weight: 600; padding: 1px 6px; border-radius: 4px; background: #eef2f7; color: #2c3e50; white-space: nowrap; }
+  .news-link { color: #1e293b; text-decoration: none; }
+  .news-link:hover { color: #2980b9; text-decoration: underline; }
+
+  .map-box { background: #fff; padding: 10px 14px; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); margin-bottom: 14px; }
+  .map-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+  .map-canvas-wrap { width: 100%; border-radius: 6px; overflow: hidden; background: #1e293b; }
+  #marketMap { width: 100%; height: 290px; display: block; cursor: pointer; }
+
+    .table-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; background: #fff; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); max-height: 75vh; }
   table { width: 100%; border-collapse: collapse; white-space: nowrap; }
   th, td { padding: 10px; text-align: right; border-bottom: 1px solid #eee; font-size: 14px; }
   th { background: #2c3e50; color: #fff; position: sticky; top: 0; z-index: 2; cursor: pointer; user-select: none; }
@@ -62,48 +94,7 @@
   .neg { color: #e74c3c; font-weight: bold; }
   .badge { display: inline-block; padding: 2px 6px; border-radius: 4px; font-size: 12px; font-weight: 600; background: #eef2f7; color: #2c3e50; }
 
-  @media (max-width: 640px) {
-    body { margin: 10px; }
-    h2 { font-size: 18px; }
-    .tabs { width: 100%; }
-    .tab-btn { flex: 1; text-align: center; padding: 9px 8px; font-size: 13px; }
-    .controls { width: 100%; }
-    input[type="text"] { width: 100%; order: -1; }
-    .btn-lbl, .action-btn { flex: 1 1 auto; font-size: 13px; padding: 8px 10px; }
-    .summary { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 12px; }
-    .stat-val { font-size: 16px; }
-    .table-wrap { max-height: 68vh; }
-  }
-  .news-box { background: #fff; padding: 10px 14px; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); margin-bottom: 14px; }
-  .news-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
-  .news-filters { display: flex; gap: 6px; flex-wrap: wrap; }
-  .n-chip { padding: 3px 8px; border: 1px solid #cbd5e1; background: #f8fafc; border-radius: 12px; font-size: 12px; cursor: pointer; color: #334155; }
-  .n-chip.active { background: #2c3e50; color: #fff; border-color: #2c3e50; }
-  .news-list { max-height: 145px; overflow-y: auto; margin-top: 8px; border-top: 1px solid #eee; padding-top: 6px; display: flex; flex-direction: column; gap: 6px; }
-  .news-item { display: flex; align-items: baseline; gap: 8px; font-size: 13px; line-height: 1.35; }
-  .news-time { color: #7f8c8d; font-size: 12px; min-width: 38px; font-variant-numeric: tabular-nums; }
-  .news-src { font-size: 11px; font-weight: 600; padding: 1px 6px; border-radius: 4px; background: #eef2f7; color: #2c3e50; white-space: nowrap; }
-  .news-link { color: #1e293b; text-decoration: none; }
-  .news-link:hover { color: #2980b9; text-decoration: underline; }
-
-  .map-box { background: #fff; padding: 10px 14px; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); margin-bottom: 14px; }
-  .map-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
-  .map-canvas-wrap { width: 100%; border-radius: 6px; overflow: hidden; background: #1e293b; }
-  #marketMap { width: 100%; height: 290px; display: block; cursor: pointer; }
-  @media (max-width: 640px) { #marketMap { height: 240px; } }
-
-  .macro-bar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 14px; }
-  .macro-card { background: #fff; padding: 10px 14px; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); display: flex; justify-content: space-between; align-items: center; gap: 6px; }
-  .macro-name { font-size: 12px; color: #64748b; font-weight: 600; }
-  .macro-val { font-size: 16px; font-weight: bold; color: #1e293b; font-variant-numeric: tabular-nums; }
-  .macro-chg { font-size: 12px; font-weight: bold; }
-  @media (max-width: 640px) {
-    .macro-bar { grid-template-columns: repeat(2, 1fr); gap: 8px; }
-    .macro-card { flex-direction: column; align-items: flex-start; padding: 8px 10px; gap: 2px; }
-    .macro-val { font-size: 14px; }
-  }
-
-body.dark { background: #0f172a; color: #e2e8f0; }
+  body.dark { background: #0f172a; color: #e2e8f0; }
   body.dark .macro-card,
   body.dark .summary,
   body.dark .chart-box,
@@ -117,6 +108,7 @@ body.dark { background: #0f172a; color: #e2e8f0; }
 
   body.dark .tab-btn.active { background: #3b82f6; border-color: #3b82f6; color: #fff; }
   body.dark .sub-btn.active { background: #2563eb; border-color: #2563eb; color: #fff; }
+  body.dark .action-btn:hover { background: #263349; }
   body.dark .action-btn:active, body.dark .btn-lbl:active { background: #334155; }
 
   body.dark input[type="text"],
@@ -129,6 +121,11 @@ body.dark { background: #0f172a; color: #e2e8f0; }
   body.dark .macro-val,
   body.dark .news-link { color: #f1f5f9; }
   body.dark .news-link:hover { color: #60a5fa; }
+
+  body.dark .sec-menu { background: #1e293b; border-color: #334155; box-shadow: 0 6px 16px rgba(0,0,0,0.45); }
+  body.dark .sec-opt { color: #e2e8f0; }
+  body.dark .sec-opt:hover { background: #263349; }
+  body.dark .sec-opt.active { background: #3b82f6; color: #fff; }
 
   body.dark .n-chip { background: #0f172a; color: #cbd5e1; border-color: #334155; }
   body.dark .n-chip.active { background: #3b82f6; color: #fff; border-color: #3b82f6; }
@@ -145,9 +142,47 @@ body.dark { background: #0f172a; color: #e2e8f0; }
   body.dark tbody tr.fav-row { background: #292518; }
   body.dark td { border-bottom-color: #334155; }
   body.dark .pos { color: #4ade80; }
-  body.dark .neg { color: #f87171; 
+  body.dark .neg { color: #f87171; }
+
+  @media (max-width: 640px) {
+    body { margin: 10px; }
+    h2 { font-size: 18px; }
+    .macro-bar { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .macro-card { flex-direction: column; align-items: flex-start; padding: 8px 10px; gap: 2px; }
+    .macro-val { font-size: 14px; }
+    .tabs { width: 100%; }
+    .tab-btn { flex: 1; text-align: center; padding: 9px 8px; font-size: 13px; }
+    .controls { width: 100%; }
+    input[type="text"] { width: 100%; order: -1; }
+    .btn-lbl, .action-btn { flex: 1 1 auto; font-size: 13px; padding: 8px 10px; }
+    .sec-drop { flex: 1 1 auto; }
+    .sec-drop .action-btn { width: 100%; }
+    .summary { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 12px; }
+    .stat-val { font-size: 16px; }
+    #marketMap { height: 240px; }
+    .table-wrap { max-height: 68vh; }
+  }
+.movers-box { background: #fff; padding: 10px 14px; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); margin-bottom: 14px; }
+  .movers-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 8px; }
+  .movers-col { border: 1px solid #e2e8f0; border-radius: 6px; padding: 8px 10px; background: #f8fafc; }
+  .movers-title { font-size: 12px; font-weight: 700; margin-bottom: 6px; color: #334155; }
+  .mover-row { display: flex; justify-content: space-between; align-items: center; padding: 4px 6px; border-radius: 4px; font-size: 13px; cursor: pointer; gap: 8px; }
+  .mover-row:hover { background: #e2e8f0; }
+  .mover-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .mover-tick { color: #64748b; font-size: 11px; margin-left: 4px; }
+
+  body.dark .movers-box { background: #1e293b; box-shadow: none; }
+  body.dark .movers-col { background: #0f172a; border-color: #334155; }
+  body.dark .movers-title { color: #cbd5e1; }
+  body.dark .mover-row:hover { background: #1e293b; }
+  body.dark .mover-tick { color: #94a3b8; }
+
+  @media (max-width: 640px) {
+    .movers-grid { grid-template-columns: 1fr; gap: 10px; }
+  }
 
 </style>
+
 </head>
 <body>
 
@@ -205,6 +240,10 @@ body.dark { background: #0f172a; color: #e2e8f0; }
   <div class="controls">
     <label class="btn-lbl"><input type="checkbox" id="onlyPort" onchange="render()"> Портфель (<span id="pCnt">0</span>)</label>
     <label class="btn-lbl"><input type="checkbox" id="onlyFav" onchange="render()"> Избранное (<span id="fCnt">0</span>)</label>
+    <div class="sec-drop" id="secDrop" style="position:relative; display:inline-flex;">
+      <button type="button" class="action-btn" id="secBtn" onclick="toggleSecMenu(event)">Все сектора ▾</button>
+      <div class="sec-menu" id="secMenu" style="display:none;"></div>
+    </div>
     <button class="action-btn" onclick="toggleChart()">📊 График</button>
     <input type="text" id="search" placeholder="Поиск акций..." onkeyup="render()">
   </div>
@@ -257,6 +296,31 @@ body.dark { background: #0f172a; color: #e2e8f0; }
     </div>
     <div class="map-canvas-wrap" id="mapBody">
       <canvas id="marketMap"></canvas>
+    </div>
+  </div>
+
+<div class="movers-box" id="moversBox">
+    <div class="map-head" style="margin-bottom:0;">
+      <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+        <span style="font-size:13px; font-weight:bold;">🔥 Топ-10 за день</span>
+        <div class="news-filters" id="moversLiqFilters">
+          <button class="n-chip" onclick="setMoversMinVol(0, this)">Все</button>
+          <button class="n-chip active" onclick="setMoversMinVol(10, this)">> 10 млн ₽</button>
+          <button class="n-chip" onclick="setMoversMinVol(50, this)">> 50 млн ₽</button>
+          <button class="n-chip" onclick="setMoversMinVol(200, this)">> 200 млн ₽</button>
+        </div>
+      </div>
+      <button class="n-chip" id="moversToggleBtn" onclick="toggleMovers()">Свернуть</button>
+    </div>
+    <div class="movers-grid" id="moversBody">
+      <div class="movers-col">
+        <div class="movers-title pos">🚀 Топ-10 роста</div>
+        <div id="topGainers"></div>
+      </div>
+      <div class="movers-col">
+        <div class="movers-title neg">📉 Топ-10 падения</div>
+        <div id="topLosers"></div>
+      </div>
     </div>
   </div>
 
@@ -341,7 +405,15 @@ body.dark { background: #0f172a; color: #e2e8f0; }
 let quotes = new Array();
 let dividends = new Array();
 let bondsData = { ofz: new Array(), corp: new Array() };
+let newsItems = new Array();
+let mapRects = new Array();
+let tickerSector = {};
+
 let currentTab = 'shares', currentBondType = 'ofz';
+let mapPeriod = 'change_day', mapScope = 'market', mapCollapsed = false;
+let newsFilter = 'all', newsCollapsed = false;
+let selectedSector = 'all';
+
 let sort = { k: null, t: null, asc: true };
 let divSort = { k: null, t: null, asc: true };
 let bondSort = { k: null, t: null, asc: true };
@@ -363,6 +435,94 @@ function dateVal(d) {
 }
 
 function money(n) { return n.toLocaleString('ru-RU', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+
+function applyTheme(dark) {
+  document.body.classList.toggle('dark', dark);
+  const btn = document.getElementById('themeBtn');
+  if (btn) btn.innerText = dark ? '☀️' : '🌙';
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute('content', dark ? '#0f172a' : '#2c3e50');
+  if (chartVisible) loadHistoryChart();
+}
+
+function toggleTheme() {
+  const nextDark = !document.body.classList.contains('dark');
+  localStorage.setItem('moex_dark_theme', nextDark ? '1' : '0');
+  applyTheme(nextDark);
+}
+
+(function initTheme() {
+  const saved = localStorage.getItem('moex_dark_theme');
+  if (saved !== null) {
+    applyTheme(saved === '1');
+  } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+    applyTheme(true);
+  }
+})();
+
+function toggleSecMenu(e) {
+  if (e) e.stopPropagation();
+  const menu = document.getElementById('secMenu');
+  if (!menu) return;
+  menu.style.display = (menu.style.display === 'block') ? 'none' : 'block';
+}
+
+document.addEventListener('click', (e) => {
+  const drop = document.getElementById('secDrop');
+  const menu = document.getElementById('secMenu');
+  if (menu && drop && !drop.contains(e.target)) {
+    menu.style.display = 'none';
+  }
+});
+
+function selectSector(val, label) {
+  selectedSector = val;
+  const btn = document.getElementById('secBtn');
+  if (btn) btn.innerText = label + ' ▾';
+  const menu = document.getElementById('secMenu');
+  if (menu) menu.style.display = 'none';
+  document.querySelectorAll('#secMenu .sec-opt').forEach(el => {
+    el.classList.toggle('active', el.dataset.val === val);
+  });
+  render();
+  drawMarketMap();
+  renderMovers();
+}
+
+async function loadSectors() {
+  try {
+    const res = await fetch('/api/sectors');
+    const data = await res.json();
+    tickerSector = {};
+    const menu = document.getElementById('secMenu');
+    if (!menu) return;
+    menu.innerHTML = '';
+
+    const addOption = (val, label) => {
+      const div = document.createElement('div');
+      div.className = 'sec-opt' + (val === selectedSector ? ' active' : '');
+      div.dataset.val = val;
+      div.innerText = label;
+      div.onclick = () => selectSector(val, label);
+      menu.appendChild(div);
+    };
+
+    addOption('all', 'Все сектора');
+    Object.entries(data).forEach(([secName, tickers]) => {
+      addOption(secName, secName);
+      (tickers || new Array()).forEach(t => { tickerSector[t.toUpperCase()] = secName; });
+    });
+    addOption('__other__', 'Прочие');
+  } catch (e) { console.error(e); }
+}
+
+function matchSector(ticker) {
+  if (selectedSector === 'all') return true;
+  const sec = tickerSector[ticker.toUpperCase()];
+  if (selectedSector === '__other__') return !sec;
+  return sec === selectedSector;
+}
+
 
 function switchTab(tab) {
   currentTab = tab;
@@ -467,8 +627,6 @@ async function loadHistoryChart() {
     });
   } catch (e) { console.error(e); }
 }
-
-
 function exportBackup() {
   const data = JSON.stringify({ favorites: [...favs], portfolio: port }, null, 2);
   const blob = new Blob([data], { type: 'application/json' });
@@ -546,6 +704,188 @@ function setBondSort(k, t) {
   else bondSort = { k, t, asc: t !== 'num' };
   renderBonds();
 }
+
+function setNewsFilter(src, btn) {
+  newsFilter = src;
+  document.querySelectorAll('.news-filters .n-chip').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderNews();
+}
+
+function toggleNews() {
+  newsCollapsed = !newsCollapsed;
+  document.getElementById('newsList').style.display = newsCollapsed ? 'none' : 'flex';
+  document.getElementById('newsToggleBtn').innerText = newsCollapsed ? 'Развернуть' : 'Свернуть';
+}
+
+function renderNews() {
+  const box = document.getElementById('newsList');
+  if (!box) return;
+  const filtered = newsItems.filter(n => newsFilter === 'all' || n.source.includes(newsFilter));
+  if (filtered.length === 0) {
+    box.innerHTML = '<div style="font-size:12px; color:#888;">Нет свежих новостей по выбранному фильтру</div>';
+    return;
+  }
+  box.innerHTML = filtered.map(n => `
+    <div class="news-item">
+      <span class="news-time">${n.time || '—'}</span>
+      <span class="news-src">${n.source}</span>
+      <a class="news-link" href="${n.link}" target="_blank" rel="noopener">${n.title}</a>
+    </div>
+  `).join('');
+}
+
+function setMapPeriod(p, btn) {
+  mapPeriod = p;
+  document.querySelectorAll('#mapPeriodFilters .n-chip').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  drawMarketMap();
+}
+
+function setMapScope(sc, btn) {
+  mapScope = sc;
+  document.querySelectorAll('#mapScopeFilters .n-chip').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  drawMarketMap();
+}
+
+function toggleMap() {
+  mapCollapsed = !mapCollapsed;
+  document.getElementById('mapBody').style.display = mapCollapsed ? 'none' : 'block';
+  document.getElementById('mapToggleBtn').innerText = mapCollapsed ? 'Развернуть' : 'Свернуть';
+  if (!mapCollapsed) drawMarketMap();
+}
+
+function tileColor(chg) {
+  if (!isFinite(chg) || Math.abs(chg) < 0.05) return '#64748b';
+  const intensity = Math.min(Math.abs(chg) / 4.5, 1);
+  if (chg > 0) {
+    const r = Math.round(92 - 78 * intensity);
+    const g = Math.round(184 - 104 * intensity);
+    const b = Math.round(112 - 64 * intensity);
+    return `rgb(${r},${g},${b})`;
+  } else {
+    const r = Math.round(224 - 104 * intensity);
+    const g = Math.round(96 - 78 * intensity);
+    const b = Math.round(96 - 78 * intensity);
+    return `rgb(${r},${g},${b})`;
+  }
+}
+
+function sliceTreemap(items, x, y, w, h, out) {
+  if (!items.length || w <= 0 || h <= 0) return;
+  if (items.length === 1) {
+    out.push({ ...items[0], x, y, w, h });
+    return;
+  }
+  const total = items.reduce((s, it) => s + it.weight, 0);
+  if (total <= 0) return;
+
+  let acc = 0, split = 1;
+  for (let i = 0; i < items.length - 1; i++) {
+    acc += items[i].weight;
+    split = i + 1;
+    if (acc >= total * 0.5) break;
+  }
+  const ratio = acc / total;
+  const left = items.slice(0, split);
+  const right = items.slice(split);
+
+  if (w >= h) {
+    const w1 = w * ratio;
+    sliceTreemap(left, x, y, w1, h, out);
+    sliceTreemap(right, x + w1, y, w - w1, h, out);
+  } else {
+    const h1 = h * ratio;
+    sliceTreemap(left, x, y, w, h1, out);
+    sliceTreemap(right, x, y + h1, w, h - h1, out);
+  }
+}
+
+function drawMarketMap() {
+  if (mapCollapsed) return;
+  const canvas = document.getElementById('marketMap');
+  if (!canvas) return;
+  const dpr = window.devicePixelRatio || 1;
+  const cssW = canvas.clientWidth || 800;
+  const cssH = canvas.clientHeight || 280;
+  canvas.width = Math.round(cssW * dpr);
+  canvas.height = Math.round(cssH * dpr);
+
+  const ctx = canvas.getContext('2d');
+  ctx.scale(dpr, dpr);
+  ctx.clearRect(0, 0, cssW, cssH);
+
+  let pool = quotes.filter(q => matchSector(q.ticker)).map(q => {
+    const m = metrics(q);
+    const cap = num(q.cap_rub);
+    const w = mapScope === 'mine' ? (m.has ? m.val : (favs.has(q.ticker) ? Math.max(cap, 1) : 0)) : (cap > 0 ? cap : 1);
+    return {
+      ticker: q.ticker,
+      name: q.name,
+      chgStr: q[mapPeriod] || '0%',
+      chg: num(q[mapPeriod]),
+      weight: w
+    };
+  });
+
+  if (mapScope === 'mine') {
+    pool = pool.filter(it => favs.has(it.ticker) || (port[it.ticker] && port[it.ticker].qty > 0));
+  } else {
+    pool = pool.filter(it => it.weight > 0).sort((a, b) => b.weight - a.weight).slice(0, 40);
+  }
+
+  mapRects = new Array();
+  if (!pool.length) {
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '13px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('Нет бумаг для отображения по выбранным фильтрам', cssW / 2, cssH / 2);
+    return;
+  }
+
+  pool.sort((a, b) => b.weight - a.weight);
+  sliceTreemap(pool, 0, 0, cssW, cssH, mapRects);
+
+  mapRects.forEach(r => {
+    ctx.fillStyle = tileColor(r.chg);
+    ctx.fillRect(r.x, r.y, r.w, r.h);
+    ctx.strokeStyle = '#0f172a';
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(r.x + 0.5, r.y + 0.5, Math.max(0, r.w - 1), Math.max(0, r.h - 1));
+
+    if (r.w > 34 && r.h > 22) {
+      const fSize = Math.max(10, Math.min(18, Math.floor(Math.min(r.w / 4.2, r.h / 2.3))));
+      ctx.fillStyle = '#ffffff';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.font = `bold ${fSize}px sans-serif`;
+
+      if (r.h > 38 && r.w > 46) {
+        ctx.fillText(r.ticker, r.x + r.w / 2, r.y + r.h / 2 - fSize * 0.55, r.w - 6);
+        ctx.font = `${Math.max(9, fSize - 2)}px sans-serif`;
+        ctx.fillStyle = 'rgba(255,255,255,0.9)';
+        ctx.fillText(r.chgStr, r.x + r.w / 2, r.y + r.h / 2 + fSize * 0.6, r.w - 6);
+      } else {
+        ctx.fillText(r.ticker, r.x + r.w / 2, r.y + r.h / 2, r.w - 4);
+      }
+    }
+  });
+}
+
+document.getElementById('marketMap').addEventListener('click', (e) => {
+  const rect = e.target.getBoundingClientRect();
+  const cx = e.clientX - rect.left;
+  const cy = e.clientY - rect.top;
+  const hit = mapRects.find(r => cx >= r.x && cx <= r.x + r.w && cy >= r.y && cy <= r.y + r.h);
+  if (hit) {
+    const sInput = document.getElementById('search');
+    sInput.value = (sInput.value.toUpperCase() === hit.ticker) ? '' : hit.ticker;
+    render();
+  }
+});
+
+window.addEventListener('resize', () => { if (currentTab === 'shares') drawMarketMap(); });
 function onEdit(t, field, raw, tr, cVal, cRub, cPct) {
   const v = parseFloat(raw.replace(',', '.'));
   if (!port[t]) port[t] = { qty: 0, avg: 0 };
@@ -569,7 +909,7 @@ function render() {
   const oFav = document.getElementById('onlyFav').checked, oPort = document.getElementById('onlyPort').checked;
   let list = quotes.map(q => ({ ...q, ...metrics(q) })).filter(q =>
     (q.name.toLowerCase().includes(s) || q.ticker.toLowerCase().includes(s)) &&
-    (!oFav || favs.has(q.ticker)) && (!oPort || q.has)
+    (!oFav || favs.has(q.ticker)) && (!oPort || q.has) && matchSector(q.ticker)
   );
   const sorted = [...sortArray(list.filter(q => favs.has(q.ticker)), sort), ...sortArray(list.filter(q => !favs.has(q.ticker)), sort)];
 
@@ -713,6 +1053,24 @@ async function initUserData() {
   updateCounters();
 }
 
+async function loadMacro() {
+  try {
+    const res = await fetch('/api/macro');
+    const data = await res.json();
+    const apply = (prefix, obj) => {
+      if (!obj) return;
+      document.getElementById(prefix + '-val').innerText = obj.val || '—';
+      const el = document.getElementById(prefix + '-chg');
+      el.innerText = obj.chg || '';
+      el.className = 'macro-chg ' + (String(obj.chg).includes('+') ? 'pos' : (String(obj.chg).includes('-') ? 'neg' : ''));
+    };
+    apply('m-imoex', data.imoex);
+    apply('m-usd', data.usdrub);
+    apply('m-brent', data.brent);
+    apply('m-gold', data.gold);
+  } catch (e) { console.error(e); }
+}
+
 async function loadQuotes() {
   try {
     const res = await fetch('/api/quotes');
@@ -721,6 +1079,7 @@ async function loadQuotes() {
     document.getElementById('status').innerText = 'Обновлено: ' + json.updated_at + ' | Акций: ' + quotes.length;
     updateSummary(); render();
     drawMarketMap();
+    renderMovers();
     if (chartVisible) loadHistoryChart();
   } catch (e) {
     document.getElementById('status').innerText = 'Ошибка связи с сервером...';
@@ -748,38 +1107,6 @@ async function loadBonds() {
   } catch (e) { console.error(e); }
 }
 
-let newsItems = new Array();
-let newsFilter = 'all', newsCollapsed = false;
-
-function setNewsFilter(src, btn) {
-  newsFilter = src;
-  document.querySelectorAll('.news-filters .n-chip').forEach(b => b.classList.remove('active'));
-  btn.classList.add('active');
-  renderNews();
-}
-
-function toggleNews() {
-  newsCollapsed = !newsCollapsed;
-  document.getElementById('newsList').style.display = newsCollapsed ? 'none' : 'flex';
-  document.getElementById('newsToggleBtn').innerText = newsCollapsed ? 'Развернуть' : 'Свернуть';
-}
-
-function renderNews() {
-  const box = document.getElementById('newsList');
-  const filtered = newsItems.filter(n => newsFilter === 'all' || n.source.includes(newsFilter));
-  if (filtered.length === 0) {
-    box.innerHTML = '<div style="font-size:12px; color:#888;">Нет свежих новостей по выбранному фильтру</div>';
-    return;
-  }
-  box.innerHTML = filtered.map(n => `
-    <div class="news-item">
-      <span class="news-time">${n.time || '—'}</span>
-      <span class="news-src">${n.source}</span>
-      <a class="news-link" href="${n.link}" target="_blank" rel="noopener">${n.title}</a>
-    </div>
-  `).join('');
-}
-
 async function loadNews() {
   try {
     const res = await fetch('/api/news');
@@ -789,216 +1116,73 @@ async function loadNews() {
   } catch (e) { console.error(e); }
 }
 
-let mapPeriod = 'change_day', mapScope = 'market', mapCollapsed = false;
-let mapRects = new Array();
+let moversCollapsed = false;
+let moversMinVol = 10;
 
-function setMapPeriod(p, btn) {
-  mapPeriod = p;
-  document.querySelectorAll('#mapPeriodFilters .n-chip').forEach(b => b.classList.remove('active'));
+function setMoversMinVol(val, btn) {
+  moversMinVol = val;
+  document.querySelectorAll('#moversLiqFilters .n-chip').forEach(b => b.classList.remove('active'));
   btn.classList.add('active');
-  drawMarketMap();
+  renderMovers();
 }
 
-function setMapScope(sc, btn) {
-  mapScope = sc;
-  document.querySelectorAll('#mapScopeFilters .n-chip').forEach(b => b.classList.remove('active'));
-  btn.classList.add('active');
-  drawMarketMap();
+function toggleMovers() {
+  moversCollapsed = !moversCollapsed;
+  document.getElementById('moversBody').style.display = moversCollapsed ? 'none' : 'grid';
+  document.getElementById('moversToggleBtn').innerText = moversCollapsed ? 'Развернуть' : 'Свернуть';
 }
 
-function toggleMap() {
-  mapCollapsed = !mapCollapsed;
-  document.getElementById('mapBody').style.display = mapCollapsed ? 'none' : 'block';
-  document.getElementById('mapToggleBtn').innerText = mapCollapsed ? 'Развернуть' : 'Свернуть';
-  if (!mapCollapsed) drawMarketMap();
+function filterByTicker(ticker) {
+  const sInput = document.getElementById('search');
+  sInput.value = (sInput.value.toUpperCase() === ticker) ? '' : ticker;
+  render();
 }
 
-function tileColor(chg) {
-  if (!isFinite(chg) || Math.abs(chg) < 0.05) return '#64748b';
-  const intensity = Math.min(Math.abs(chg) / 4.5, 1);
-  if (chg > 0) {
-    // От светло-зелёного при слабом росте до тёмно-изумрудного при сильном росте
-    const r = Math.round(92 - 78 * intensity);
-    const g = Math.round(184 - 104 * intensity);
-    const b = Math.round(112 - 64 * intensity);
-    return `rgb(${r},${g},${b})`;
-  } else {
-    // От светло-алого при слабом падении до тёмно-бордового при сильном падении
-    const r = Math.round(224 - 104 * intensity);
-    const g = Math.round(96 - 78 * intensity);
-    const b = Math.round(96 - 78 * intensity);
-    return `rgb(${r},${g},${b})`;
-  }
-}
+function renderMovers() {
+  const gBox = document.getElementById('topGainers');
+  const lBox = document.getElementById('topLosers');
+  if (!gBox || !lBox) return;
 
-function sliceTreemap(items, x, y, w, h, out) {
-  if (!items.length || w <= 0 || h <= 0) return;
-  if (items.length === 1) {
-    out.push({ ...items[0], x, y, w, h });
-    return;
-  }
-  const total = items.reduce((s, it) => s + it.weight, 0);
-  if (total <= 0) return;
-
-  let acc = 0, split = 1;
-  for (let i = 0; i < items.length - 1; i++) {
-    acc += items[i].weight;
-    split = i + 1;
-    if (acc >= total * 0.5) break;
-  }
-  const ratio = acc / total;
-  const left = items.slice(0, split);
-  const right = items.slice(split);
-
-  if (w >= h) {
-    const w1 = w * ratio;
-    sliceTreemap(left, x, y, w1, h, out);
-    sliceTreemap(right, x + w1, y, w - w1, h, out);
-  } else {
-    const h1 = h * ratio;
-    sliceTreemap(left, x, y, w, h1, out);
-    sliceTreemap(right, x, y + h1, w, h - h1, out);
-  }
-}
-
-function drawMarketMap() {
-  if (mapCollapsed) return;
-  const canvas = document.getElementById('marketMap');
-  if (!canvas) return;
-  const dpr = window.devicePixelRatio || 1;
-  const cssW = canvas.clientWidth || 800;
-  const cssH = canvas.clientHeight || 280;
-  canvas.width = Math.round(cssW * dpr);
-  canvas.height = Math.round(cssH * dpr);
-
-  const ctx = canvas.getContext('2d');
-  ctx.scale(dpr, dpr);
-  ctx.clearRect(0, 0, cssW, cssH);
-
-  let pool = quotes.map(q => {
-    const m = metrics(q);
-    const cap = num(q.cap_rub);
-    const w = mapScope === 'mine' ? (m.has ? m.val : (favs.has(q.ticker) ? Math.max(cap, 1) : 0)) : (cap > 0 ? cap : 1);
-    return {
-      ticker: q.ticker,
-      name: q.name,
-      chgStr: q[mapPeriod] || '0%',
-      chg: num(q[mapPeriod]),
-      weight: w
-    };
-  });
-
-  if (mapScope === 'mine') {
-    pool = pool.filter(it => favs.has(it.ticker) || (port[it.ticker] && port[it.ticker].qty > 0));
-  } else {
-    pool = pool.filter(it => it.weight > 0).sort((a, b) => b.weight - a.weight).slice(0, 40);
-  }
-
-  mapRects = new Array();
-  if (!pool.length) {
-    ctx.fillStyle = '#94a3b8';
-    ctx.font = '13px sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText('Нет бумаг для отображения (добавьте акции в портфель или избранное)', cssW / 2, cssH / 2);
-    return;
-  }
-
-  pool.sort((a, b) => b.weight - a.weight);
-  sliceTreemap(pool, 0, 0, cssW, cssH, mapRects);
-
-  mapRects.forEach(r => {
-    ctx.fillStyle = tileColor(r.chg);
-    ctx.fillRect(r.x, r.y, r.w, r.h);
-    ctx.strokeStyle = '#0f172a';
-    ctx.lineWidth = 1.5;
-    ctx.strokeRect(r.x + 0.5, r.y + 0.5, Math.max(0, r.w - 1), Math.max(0, r.h - 1));
-
-    if (r.w > 34 && r.h > 22) {
-      const fSize = Math.max(10, Math.min(18, Math.floor(Math.min(r.w / 4.2, r.h / 2.3))));
-      ctx.fillStyle = '#ffffff';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.font = `bold ${fSize}px sans-serif`;
-
-      if (r.h > 38 && r.w > 46) {
-        ctx.fillText(r.ticker, r.x + r.w / 2, r.y + r.h / 2 - fSize * 0.55, r.w - 6);
-        ctx.font = `${Math.max(9, fSize - 2)}px sans-serif`;
-        ctx.fillStyle = 'rgba(255,255,255,0.9)';
-        ctx.fillText(r.chgStr, r.x + r.w / 2, r.y + r.h / 2 + fSize * 0.6, r.w - 6);
-      } else {
-        ctx.fillText(r.ticker, r.x + r.w / 2, r.y + r.h / 2, r.w - 4);
+  const valid = quotes
+    .filter(q => {
+      if (!matchSector(q.ticker) || !isFinite(num(q.change_day))) return false;
+      if (moversMinVol > 0) {
+        const vol = num(q.volume);
+        if (!isFinite(vol) || vol < moversMinVol) return false;
       }
-    }
-  });
+      return true;
+    })
+    .map(q => ({ ...q, chgNum: num(q.change_day) }));
+
+  const gainers = valid.filter(q => q.chgNum > 0).sort((a, b) => b.chgNum - a.chgNum).slice(0, 10);
+  const losers = valid.filter(q => q.chgNum < 0).sort((a, b) => a.chgNum - b.chgNum).slice(0, 10);
+
+  const buildRows = (arr, cls) => {
+    if (!arr.length) return '<div style="font-size:12px; color:#888;">Нет бумаг с таким объёмом</div>';
+    return arr.map((q, idx) => `
+      <div class="mover-row" onclick="filterByTicker('${q.ticker}')">
+        <span class="mover-name">${idx + 1}. <b>${q.name}</b><span class="mover-tick">${q.ticker}</span></span>
+        <span style="white-space:nowrap;">${q.price} ₽ <span class="${cls}" style="margin-left:6px;">${q.change_day}</span></span>
+      </div>
+    `).join('');
+  };
+
+  gBox.innerHTML = buildRows(gainers, 'pos');
+  lBox.innerHTML = buildRows(losers, 'neg');
 }
-
-document.getElementById('marketMap').addEventListener('click', (e) => {
-  const rect = e.target.getBoundingClientRect();
-  const cx = e.clientX - rect.left;
-  const cy = e.clientY - rect.top;
-  const hit = mapRects.find(r => cx >= r.x && cx <= r.x + r.w && cy >= r.y && cy <= r.y + r.h);
-  if (hit) {
-    const sInput = document.getElementById('search');
-    sInput.value = (sInput.value.toUpperCase() === hit.ticker) ? '' : hit.ticker;
-    render();
-  }
-});
-
-window.addEventListener('resize', () => { if (currentTab === 'shares') drawMarketMap(); });
-
-async function loadMacro() {
-  try {
-    const res = await fetch('/api/macro');
-    const data = await res.json();
-    const apply = (prefix, obj) => {
-      if (!obj) return;
-      document.getElementById(prefix + '-val').innerText = obj.val || '—';
-      const el = document.getElementById(prefix + '-chg');
-      el.innerText = obj.chg || '';
-      el.className = 'macro-chg ' + (String(obj.chg).includes('+') ? 'pos' : (String(obj.chg).includes('-') ? 'neg' : ''));
-    };
-    apply('m-imoex', data.imoex);
-    apply('m-usd', data.usdrub);
-    apply('m-brent', data.brent);
-    apply('m-gold', data.gold);
-  } catch (e) { console.error(e); }
-}
-
-function applyTheme(dark) {
-  document.body.classList.toggle('dark', dark);
-  const btn = document.getElementById('themeBtn');
-  if (btn) btn.innerText = dark ? '☀️' : '🌙';
-  const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute('content', dark ? '#0f172a' : '#2c3e50');
-  if (chartVisible) loadHistoryChart();
-}
-
-function toggleTheme() {
-  const nextDark = !document.body.classList.contains('dark');
-  localStorage.setItem('moex_dark_theme', nextDark ? '1' : '0');
-  applyTheme(nextDark);
-}
-
-(function initTheme() {
-  const saved = localStorage.getItem('moex_dark_theme');
-  if (saved !== null) {
-    applyTheme(saved === '1');
-  } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
-    applyTheme(true);
-  }
-})();
 
 async function start() {
   await initUserData();
+  await loadSectors();
+  loadMacro();
   await loadQuotes();
   loadDividends();
-  loadMacro();
   loadBonds();
-  loadNews()
+  loadNews();
   setInterval(loadQuotes, 15000);
+  setInterval(loadMacro, 60000);
   setInterval(loadBonds, 300000);
   setInterval(loadNews, 300000);
-  setInterval(loadMacro, 60000);
 }
 
 if ('serviceWorker' in navigator) {
