@@ -45,7 +45,8 @@ macro_cache = {
     "updated_at": "Ожидание...",
     "imoex": {"val": "—", "chg": ""},
     "usdrub": {"val": "—", "chg": ""},
-    "brent": {"val": "—", "chg": ""}
+    "brent": {"val": "—", "chg": ""},
+    "gold": {"val": "—", "chg": ""}
 }
 
 def load_json(path: str, default):
@@ -385,22 +386,21 @@ def update_macro_job():
     except Exception as e:
         print(f"Ошибка USD/RUB: {e}")
 
-     # 3. Нефть Brent (срочный рынок MOEX FORTS)
+     # 3. Нефть Brent и Золото (срочный рынок MOEX FORTS)
     try:
-        r_br = requests.get(
+        r_fut = requests.get(
             "https://moex.com" + "/iss/engines/futures/markets/forts/securities.json?iss.meta=off&iss.only=marketdata,securities",
             headers=HEADERS,
             timeout=10,
             verify=False
         )
-        r_br.raise_for_status()
-        js = r_br.json()
+        r_fut.raise_for_status()
+        js = r_fut.json()
         sec_cols = js["securities"]["columns"]
         sec_data = js["securities"]["data"]
         md_cols = js["marketdata"]["columns"]
         md_data = js["marketdata"]["data"]
 
-        # Собираем словарь цен по SECID
         md_map = {}
         i_sec_md = md_cols.index("SECID")
         i_last = md_cols.index("LAST")
@@ -409,26 +409,35 @@ def update_macro_job():
             if r[i_last] is not None:
                 md_map[r[i_sec_md]] = (r[i_last], r[i_chg])
 
-        # Ищем ближайший торгуемый фьючерс BR (базовый актив BR)
         i_sec = sec_cols.index("SECID")
         i_asset = sec_cols.index("ASSETCODE")
         i_exp = sec_cols.index("LASTTRADEDATE")
-        br_contracts = [
-            r for r in sec_data
-            if r[i_asset] == "BR" and r[i_sec] in md_map
-        ]
-        br_contracts.sort(key=lambda r: r[i_exp] or "9999-99-99")
 
-        if br_contracts:
-            nearest_secid = br_contracts[0][i_sec]
-            price_val, chg_val = md_map[nearest_secid]
+        def get_nearest_future(asset_code: str):
+            contracts = [
+                r for r in sec_data
+                if r[i_asset] == asset_code and r[i_sec] in md_map
+            ]
+            contracts.sort(key=lambda r: r[i_exp] or "9999-99-99")
+            if not contracts:
+                return None
+            price_val, chg_val = md_map[contracts[0][i_sec]]
             sign = "+" if (chg_val and float(chg_val) > 0) else ""
-            macro_cache["brent"] = {
-                "val": f"${float(price_val):.2f}",
+            return {
+                "val": f"${float(price_val):,.2f}".replace(",", " "),
                 "chg": f"{sign}{float(chg_val):.2f}%" if chg_val is not None else ""
             }
+
+        brent_data = get_nearest_future("BR")
+        if brent_data:
+            macro_cache["brent"] = brent_data
+
+        gold_data = get_nearest_future("GOLD")
+        if gold_data:
+            macro_cache["gold"] = gold_data
+
     except Exception as e:
-        print(f"Ошибка Brent: {e}")
+        print(f"Ошибка FORTS (Brent/Gold): {e}")
 
     macro_cache["updated_at"] = time.strftime("%H:%M:%S")
 

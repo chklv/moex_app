@@ -92,22 +92,67 @@
   #marketMap { width: 100%; height: 290px; display: block; cursor: pointer; }
   @media (max-width: 640px) { #marketMap { height: 240px; } }
 
-  .macro-bar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
+  .macro-bar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 14px; }
   .macro-card { background: #fff; padding: 10px 14px; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); display: flex; justify-content: space-between; align-items: center; gap: 6px; }
   .macro-name { font-size: 12px; color: #64748b; font-weight: 600; }
   .macro-val { font-size: 16px; font-weight: bold; color: #1e293b; font-variant-numeric: tabular-nums; }
   .macro-chg { font-size: 12px; font-weight: bold; }
   @media (max-width: 640px) {
-    .macro-bar { gap: 6px; }
+    .macro-bar { grid-template-columns: repeat(2, 1fr); gap: 8px; }
     .macro-card { flex-direction: column; align-items: flex-start; padding: 8px 10px; gap: 2px; }
     .macro-val { font-size: 14px; }
   }
+
+body.dark { background: #0f172a; color: #e2e8f0; }
+  body.dark .macro-card,
+  body.dark .summary,
+  body.dark .chart-box,
+  body.dark .news-box,
+  body.dark .map-box,
+  body.dark .table-wrap,
+  body.dark .tab-btn,
+  body.dark .sub-btn,
+  body.dark .btn-lbl,
+  body.dark .action-btn { background: #1e293b; color: #e2e8f0; border-color: #334155; box-shadow: none; }
+
+  body.dark .tab-btn.active { background: #3b82f6; border-color: #3b82f6; color: #fff; }
+  body.dark .sub-btn.active { background: #2563eb; border-color: #2563eb; color: #fff; }
+  body.dark .action-btn:active, body.dark .btn-lbl:active { background: #334155; }
+
+  body.dark input[type="text"],
+  body.dark .p-in { background: #0f172a; color: #f8fafc; border-color: #334155; }
+
+  body.dark .macro-name,
+  body.dark .stat-lbl,
+  body.dark .news-time,
+  body.dark #status { color: #94a3b8; }
+  body.dark .macro-val,
+  body.dark .news-link { color: #f1f5f9; }
+  body.dark .news-link:hover { color: #60a5fa; }
+
+  body.dark .n-chip { background: #0f172a; color: #cbd5e1; border-color: #334155; }
+  body.dark .n-chip.active { background: #3b82f6; color: #fff; border-color: #3b82f6; }
+  body.dark .news-list { border-top-color: #334155; }
+  body.dark .news-src,
+  body.dark .badge { background: #334155; color: #e2e8f0; }
+
+  body.dark th { background: #0b1120; color: #f8fafc; }
+  body.dark #sharesTable th:nth-child(1), body.dark #sharesTable th:nth-child(2),
+  body.dark #divsTable th:nth-child(1), body.dark #bondsTable th:nth-child(1) { background: #0b1120; }
+
+  body.dark tbody tr { background: #1e293b; }
+  body.dark tbody tr:hover { background: #263349; }
+  body.dark tbody tr.fav-row { background: #292518; }
+  body.dark td { border-bottom-color: #334155; }
+  body.dark .pos { color: #4ade80; }
+  body.dark .neg { color: #f87171; 
 
 </style>
 </head>
 <body>
 
 <div class="header">
+  <button class="action-btn" id="themeBtn" onclick="toggleTheme()" title="Переключить тему">🌙</button>
   <div>
     <h2 style="margin:0;">Мосбиржа: Портфель и Рынок</h2>
     <small id="status">Загрузка...</small>
@@ -140,6 +185,13 @@
       <div class="macro-val" id="m-brent-val">—</div>
     </div>
     <span class="macro-chg" id="m-brent-chg"></span>
+  </div>
+   <div class="macro-card">
+    <div>
+      <div class="macro-name">Золото</div>
+      <div class="macro-val" id="m-gold-val">—</div>
+    </div>
+    <span class="macro-chg" id="m-gold-chg"></span>
   </div>
 </div>
 
@@ -363,10 +415,11 @@ async function loadHistoryChart() {
     const canvas = document.getElementById('portChart');
     const ctx = canvas.getContext('2d');
     const W = canvas.width, H = canvas.height;
+    const isDark = document.body.classList.contains('dark');
     ctx.clearRect(0, 0, W, H);
 
     if (!hist || hist.length === 0) {
-      ctx.fillStyle = '#888';
+      ctx.fillStyle = isDark ? '#94a3b8' : '#888';
       ctx.font = '14px sans-serif';
       ctx.fillText('История пока пуста. Укажите количество акций в портфеле, чтобы записать первую точку.', 20, H / 2);
       return;
@@ -378,8 +431,8 @@ async function loadHistoryChart() {
     const maxV = Math.max(...vals) * 1.005 || 1;
     const range = (maxV - minV) || 1;
 
-    ctx.strokeStyle = '#eee';
-    ctx.fillStyle = '#7f8c8d';
+    ctx.strokeStyle = isDark ? '#334155' : '#eee';
+    ctx.fillStyle = isDark ? '#94a3b8' : '#7f8c8d';
     ctx.font = '12px sans-serif';
     for (let i = 0; i <= 3; i++) {
       const y = padT + (H - padT - padB) * (i / 3);
@@ -395,7 +448,7 @@ async function loadHistoryChart() {
     });
 
     if (pts.length > 1) {
-      ctx.strokeStyle = '#3498db';
+      ctx.strokeStyle = isDark ? '#60a5fa' : '#3498db';
       ctx.lineWidth = 3;
       ctx.beginPath();
       pts.forEach((p, i) => i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
@@ -403,17 +456,18 @@ async function loadHistoryChart() {
     }
 
     pts.forEach(p => {
-      ctx.fillStyle = '#2980b9';
+      ctx.fillStyle = isDark ? '#3b82f6' : '#2980b9';
       ctx.beginPath(); ctx.arc(p.x, p.y, 5, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#333';
+      ctx.fillStyle = isDark ? '#f1f5f9' : '#333';
       ctx.font = 'bold 11px sans-serif';
       ctx.fillText(money(p.val) + ' ₽', p.x - 30, p.y - 10);
-      ctx.fillStyle = '#7f8c8d';
+      ctx.fillStyle = isDark ? '#94a3b8' : '#7f8c8d';
       ctx.font = '11px sans-serif';
       ctx.fillText(p.date, p.x - 28, H - 8);
     });
   } catch (e) { console.error(e); }
 }
+
 
 function exportBackup() {
   const data = JSON.stringify({ favorites: [...favs], portfolio: port }, null, 2);
@@ -906,8 +960,33 @@ async function loadMacro() {
     apply('m-imoex', data.imoex);
     apply('m-usd', data.usdrub);
     apply('m-brent', data.brent);
+    apply('m-gold', data.gold);
   } catch (e) { console.error(e); }
 }
+
+function applyTheme(dark) {
+  document.body.classList.toggle('dark', dark);
+  const btn = document.getElementById('themeBtn');
+  if (btn) btn.innerText = dark ? '☀️' : '🌙';
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute('content', dark ? '#0f172a' : '#2c3e50');
+  if (chartVisible) loadHistoryChart();
+}
+
+function toggleTheme() {
+  const nextDark = !document.body.classList.contains('dark');
+  localStorage.setItem('moex_dark_theme', nextDark ? '1' : '0');
+  applyTheme(nextDark);
+}
+
+(function initTheme() {
+  const saved = localStorage.getItem('moex_dark_theme');
+  if (saved !== null) {
+    applyTheme(saved === '1');
+  } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+    applyTheme(true);
+  }
+})();
 
 async function start() {
   await initUserData();
