@@ -91,6 +91,18 @@
   .map-canvas-wrap { width: 100%; border-radius: 6px; overflow: hidden; background: #1e293b; }
   #marketMap { width: 100%; height: 290px; display: block; cursor: pointer; }
   @media (max-width: 640px) { #marketMap { height: 240px; } }
+
+  .macro-bar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
+  .macro-card { background: #fff; padding: 10px 14px; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+  .macro-name { font-size: 12px; color: #64748b; font-weight: 600; }
+  .macro-val { font-size: 16px; font-weight: bold; color: #1e293b; font-variant-numeric: tabular-nums; }
+  .macro-chg { font-size: 12px; font-weight: bold; }
+  @media (max-width: 640px) {
+    .macro-bar { gap: 6px; }
+    .macro-card { flex-direction: column; align-items: flex-start; padding: 8px 10px; gap: 2px; }
+    .macro-val { font-size: 14px; }
+  }
+
 </style>
 </head>
 <body>
@@ -104,6 +116,30 @@
     <button class="action-btn" onclick="exportBackup()">⬇ Бэкап</button>
     <button class="action-btn" onclick="document.getElementById('fileIn').click()">⬆ Восстановить</button>
     <input type="file" id="fileIn" accept=".json" style="display:none" onchange="importBackup(event)">
+  </div>
+</div>
+
+<div class="macro-bar">
+  <div class="macro-card">
+    <div>
+      <div class="macro-name">Индекс MOEX</div>
+      <div class="macro-val" id="m-imoex-val">—</div>
+    </div>
+    <span class="macro-chg" id="m-imoex-chg"></span>
+  </div>
+  <div class="macro-card">
+    <div>
+      <div class="macro-name">USD / RUB</div>
+      <div class="macro-val" id="m-usd-val">—</div>
+    </div>
+    <span class="macro-chg" id="m-usd-chg"></span>
+  </div>
+  <div class="macro-card">
+    <div>
+      <div class="macro-name">Нефть Brent</div>
+      <div class="macro-val" id="m-brent-val">—</div>
+    </div>
+    <span class="macro-chg" id="m-brent-chg"></span>
   </div>
 </div>
 
@@ -856,15 +892,34 @@ document.getElementById('marketMap').addEventListener('click', (e) => {
 
 window.addEventListener('resize', () => { if (currentTab === 'shares') drawMarketMap(); });
 
+async function loadMacro() {
+  try {
+    const res = await fetch('/api/macro');
+    const data = await res.json();
+    const apply = (prefix, obj) => {
+      if (!obj) return;
+      document.getElementById(prefix + '-val').innerText = obj.val || '—';
+      const el = document.getElementById(prefix + '-chg');
+      el.innerText = obj.chg || '';
+      el.className = 'macro-chg ' + (String(obj.chg).includes('+') ? 'pos' : (String(obj.chg).includes('-') ? 'neg' : ''));
+    };
+    apply('m-imoex', data.imoex);
+    apply('m-usd', data.usdrub);
+    apply('m-brent', data.brent);
+  } catch (e) { console.error(e); }
+}
+
 async function start() {
   await initUserData();
   await loadQuotes();
   loadDividends();
+  loadMacro();
   loadBonds();
   loadNews()
   setInterval(loadQuotes, 15000);
   setInterval(loadBonds, 300000);
   setInterval(loadNews, 300000);
+  setInterval(loadMacro, 60000);
 }
 
 if ('serviceWorker' in navigator) {

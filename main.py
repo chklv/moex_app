@@ -41,6 +41,13 @@ NEWS_FEEDS = [
 
 news_cache = {"updated_at": "Ожидание...", "data": []}
 
+macro_cache = {
+    "updated_at": "Ожидание...",
+    "imoex": {"val": "—", "chg": ""},
+    "usdrub": {"val": "—", "chg": ""},
+    "brent": {"val": "—", "chg": ""}
+}
+
 def load_json(path: str, default):
     if os.path.exists(path):
         try:
@@ -331,19 +338,114 @@ def update_news_job():
         news_cache["data"] = items[:30]
         news_cache["updated_at"] = time.strftime("%H:%M:%S")
         print(f"[{news_cache['updated_at']}] Итого новостей в кэше: {len(news_cache['data'])}")
-              
+
+def update_macro_job():
+    # 1. Индекс Мосбиржи (IMOEX) из MOEX ISS API
+    try:
+        r_idx = requests.get(
+            "https://moex.com" + "/iss/engines/stock/markets/index/securities/IMOEX.json?iss.meta=off",
+            headers=HEADERS,
+            timeout=10,
+            verify=False
+        )
+        r_idx.raise_for_status()
+        md = r_idx.json().get("marketdata", {})
+        cols = md.get("columns", [])
+        data = md.get("data", [])
+        if data and "CURRENTVALUE" in cols:
+            row = data[0]
+            val = row[cols.index("CURRENTVALUE")]
+            chg = row[cols.index("LASTCHANGEPRC")] if "LASTCHANGEPRC" in cols else 0
+            if val:
+                sign = "+" if (chg and float(chg) > 0) else ""
+                macro_cache["imoex"] = {
+                    "val": f"{float(val):,.2f}".replace(",", " "),
+                    "chg": f"{sign}{float(chg):.2f}%" if chg is not None else ""
+                }
+    except Exception as e:
+        print(f"Ошибка IMOEX: {e}")
+
+    # 2. Курс USD/RUB (ЦБ РФ)
+    try:
+        r_usd = requests.get("https://cbr-xml-daily.ru" + "/daily_json.js", headers=HEADERS, timeout=10)
+        r_usd.raise_for_status()
+        usd = r_usd.json().get("Valute", {}).get("USD", {})
+        cur = usd.get("Value")
+        prev = usd.get("Previous")
+        if cur:
+            chg_str = ""
+            if prev and float(prev) > 0:
+                pct = ((float(cur) - float(prev)) / float(prev)) * 100
+                sign = "+" if pct > 0 else ""
+                chg_str = f"{sign}{pct:.2f}%"
+            macro_cache["usdrub"] = {
+                "val": f"{float(cur):.2f} ₽",
+                "chg": chg_str
+            }
+    except Exception as e:
+        print(f"Ошибка USD/RUB: {e}")
+
+     # 3. Нефть Brent (срочный рынок MOEX FORTS)
+    try:
+        r_br = requests.get(
+            "https://moex.com" + "/iss/engines/futures/markets/forts/securities.json?iss.meta=off&iss.only=marketdata,securities",
+            headers=HEADERS,
+            timeout=10,
+            verify=False
+        )
+        r_br.raise_for_status()
+        js = r_br.json()
+        sec_cols = js["securities"]["columns"]
+        sec_data = js["securities"]["data"]
+        md_cols = js["marketdata"]["columns"]
+        md_data = js["marketdata"]["data"]
+
+        # Собираем словарь цен по SECID
+        md_map = {}
+        i_sec_md = md_cols.index("SECID")
+        i_last = md_cols.index("LAST")
+        i_chg = md_cols.index("LASTTOPREVPRICE")
+        for r in md_data:
+            if r[i_last] is not None:
+                md_map[r[i_sec_md]] = (r[i_last], r[i_chg])
+
+        # Ищем ближайший торгуемый фьючерс BR (базовый актив BR)
+        i_sec = sec_cols.index("SECID")
+        i_asset = sec_cols.index("ASSETCODE")
+        i_exp = sec_cols.index("LASTTRADEDATE")
+        br_contracts = [
+            r for r in sec_data
+            if r[i_asset] == "BR" and r[i_sec] in md_map
+        ]
+        br_contracts.sort(key=lambda r: r[i_exp] or "9999-99-99")
+
+        if br_contracts:
+            nearest_secid = br_contracts[0][i_sec]
+            price_val, chg_val = md_map[nearest_secid]
+            sign = "+" if (chg_val and float(chg_val) > 0) else ""
+            macro_cache["brent"] = {
+                "val": f"${float(price_val):.2f}",
+                "chg": f"{sign}{float(chg_val):.2f}%" if chg_val is not None else ""
+            }
+    except Exception as e:
+        print(f"Ошибка Brent: {e}")
+
+    macro_cache["updated_at"] = time.strftime("%H:%M:%S")
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     update_quotes_job()
     update_dividends_job()
     update_bonds_job()
     update_news_job()
+    update_macro_job()
 
     scheduler = BackgroundScheduler()
     scheduler.add_job(update_quotes_job, "interval", seconds=30)
     scheduler.add_job(update_bonds_job, "interval", minutes=5)
     scheduler.add_job(update_dividends_job, "interval", minutes=30)
     scheduler.add_job(update_news_job, "interval", minutes=5)
+    scheduler.add_job(update_macro_job, "interval", minutes=1)
     scheduler.start()
     yield
     scheduler.shutdown()
@@ -378,7 +480,6 @@ async def get_manifest():
 async def get_sw():
     return serve_static_if_exists("sw.js", media_type="application/javascript")
 
-
 @app.get("/icon-192.png")
 async def get_icon_192():
     return serve_static_if_exists("icon-192.png", media_type="image/png")
@@ -406,6 +507,10 @@ async def get_bonds():
 @app.get("/api/news")
 async def get_news():
     return JSONResponse(content=news_cache)
+
+@app.get("/api/macro")
+async def get_macro():
+    return JSONResponse(content=macro_cache)
 
 @app.get("/api/user-data")
 async def api_get_user_data():
