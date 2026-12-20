@@ -2,32 +2,59 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#2c3e50">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="/manifest.json">
 <title>Котировки и Портфель ММВБ</title>
 <style>
-  body { font-family: -apple-system, sans-serif; margin: 20px; background: #f4f5f7; color: #333; }
-  .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; gap: 15px; flex-wrap: wrap; }
-  .summary { display: flex; gap: 24px; background: #fff; padding: 12px 18px; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); margin-bottom: 15px; flex-wrap: wrap; }
-  .chart-box { background: #fff; padding: 16px 20px; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); margin-bottom: 15px; }
+  * { box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; margin: 16px; background: #f4f5f7; color: #333; -webkit-tap-highlight-color: transparent; }
+  .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; gap: 12px; flex-wrap: wrap; }
+  .summary { display: flex; gap: 24px; background: #fff; padding: 12px 16px; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); margin-bottom: 14px; flex-wrap: wrap; }
+  .chart-box { background: #fff; padding: 14px 16px; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); margin-bottom: 14px; }
   .stat { display: flex; flex-direction: column; }
   .stat-lbl { font-size: 12px; color: #7f8c8d; }
   .stat-val { font-size: 18px; font-weight: bold; }
-  .controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-  input[type="text"] { padding: 8px 12px; width: 200px; border: 1px solid #ccc; border-radius: 6px; font-size: 14px; }
-  .p-in { width: 70px; padding: 4px 6px; border: 1px solid #dcdde1; border-radius: 4px; text-align: right; font-size: 13px; }
-  .btn-lbl, .action-btn { display: flex; align-items: center; gap: 6px; font-size: 13px; cursor: pointer; background: #fff; padding: 8px 12px; border: 1px solid #ccc; border-radius: 6px; }
-  .action-btn:hover { background: #eef2f5; }
-  table { width: 100%; border-collapse: collapse; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
-  th, td { padding: 9px 10px; text-align: right; border-bottom: 1px solid #eee; font-size: 13px; }
-  th:nth-child(1), td:nth-child(1) { text-align: center; width: 32px; }
-  th:nth-child(2), td:nth-child(2), th:nth-child(3), td:nth-child(3) { text-align: left; }
-  th { background: #2c3e50; color: #fff; position: sticky; top: 0; cursor: pointer; user-select: none; }
-  tr:hover { background: #f9f9f9; }
-  tr.fav-row { background: #fffdf2; }
-  tr.has-pos { border-left: 3px solid #3498db; }
-  .star { cursor: pointer; font-size: 18px; color: #ccc; }
+  .controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  input[type="text"] { padding: 8px 12px; width: 200px; border: 1px solid #ccc; border-radius: 6px; font-size: 16px; }
+  .p-in { width: 76px; padding: 6px; border: 1px solid #dcdde1; border-radius: 4px; text-align: right; font-size: 16px; background: #fff; }
+  .btn-lbl, .action-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-size: 14px; cursor: pointer; background: #fff; padding: 8px 12px; border: 1px solid #ccc; border-radius: 6px; min-height: 38px; user-select: none; }
+  .action-btn:active, .btn-lbl:active { background: #e2e8f0; }
+
+  /* Обёртка для прокрутки таблицы на смартфоне */
+  .table-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; background: #fff; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); max-height: 75vh; }
+  table { width: 100%; border-collapse: collapse; white-space: nowrap; }
+  th, td { padding: 10px; text-align: right; border-bottom: 1px solid #eee; font-size: 14px; }
+  th { background: #2c3e50; color: #fff; position: sticky; top: 0; z-index: 2; cursor: pointer; user-select: none; }
+
+  /* Закрепляем звездочку и название при горизонтальном скролле */
+  th:nth-child(1), td:nth-child(1) { text-align: center; width: 38px; min-width: 38px; position: sticky; left: 0; z-index: 1; background: inherit; }
+  th:nth-child(2), td:nth-child(2) { text-align: left; position: sticky; left: 38px; z-index: 1; background: inherit; max-width: 150px; overflow: hidden; text-overflow: ellipsis; }
+  th:nth-child(1), th:nth-child(2) { z-index: 3; background: #2c3e50; }
+  th:nth-child(3), td:nth-child(3) { text-align: left; }
+
+  tbody tr { background: #fff; }
+  tbody tr:hover { background: #f9f9f9; }
+  tbody tr.fav-row { background: #fffdf2; }
+  tbody tr.has-pos td:nth-child(1) { box-shadow: inset 3px 0 0 #3498db; }
+
+  .star { cursor: pointer; font-size: 20px; color: #ccc; padding: 2px 4px; display: inline-block; }
   .star.active { color: #f1c40f; }
   .pos { color: #27ae60; font-weight: bold; }
   .neg { color: #e74c3c; font-weight: bold; }
+
+  @media (max-width: 640px) {
+    body { margin: 10px; }
+    h2 { font-size: 18px; }
+    .controls { width: 100%; }
+    input[type="text"] { width: 100%; order: -1; }
+    .btn-lbl, .action-btn { flex: 1 1 auto; font-size: 13px; padding: 8px 10px; }
+    .summary { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 12px; }
+    .stat-val { font-size: 16px; }
+    .table-wrap { max-height: 68vh; }
+  }
 </style>
 </head>
 <body>
@@ -41,7 +68,7 @@
     <label class="btn-lbl"><input type="checkbox" id="onlyPort" onchange="render()"> Портфель (<span id="pCnt">0</span>)</label>
     <label class="btn-lbl"><input type="checkbox" id="onlyFav" onchange="render()"> Избранное (<span id="fCnt">0</span>)</label>
     <button class="action-btn" onclick="toggleChart()">📈 График</button>
-    <input type="text" id="search" placeholder="Поиск..." onkeyup="render()">
+    <input type="text" id="search" placeholder="Поиск по названию или тикеру..." onkeyup="render()">
     <button class="action-btn" onclick="exportBackup()">⬇ Бэкап</button>
     <button class="action-btn" onclick="document.getElementById('fileIn').click()">⬆ Восстановить</button>
     <input type="file" id="fileIn" accept=".json" style="display:none" onchange="importBackup(event)">
@@ -57,27 +84,29 @@
 
 <div class="chart-box" id="chartBox" style="display:none;">
   <div style="font-size:13px; color:#555; margin-bottom:8px; font-weight:bold;">Динамика стоимости портфеля по дням (₽)</div>
-  <canvas id="portChart" width="1000" height="200" style="width:100%; height:200px; display:block;"></canvas>
+  <canvas id="portChart" width="1000" height="200" style="width:100%; height:180px; display:block;"></canvas>
 </div>
 
-<table>
-  <thead>
-    <tr>
-      <th onclick="setSort('fav','fav')">★</th>
-      <th onclick="setSort('name','str')">Название</th>
-      <th onclick="setSort('ticker','str')">Тикер</th>
-      <th onclick="setSort('price','num')">Цена, ₽</th>
-      <th onclick="setSort('change_day','num')">Изм, %</th>
-      <th onclick="setSort('qty','num')">Кол-во, шт</th>
-      <th onclick="setSort('avg','num')">Ср. цена</th>
-      <th onclick="setSort('val','num')">Стоимость</th>
-      <th onclick="setSort('rub','num')">P&L, ₽</th>
-      <th onclick="setSort('pct','num')">P&L, %</th>
-      <th onclick="setSort('volume','num')">Объем</th>
-    </tr>
-  </thead>
-  <tbody id="tbody"></tbody>
-</table>
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th onclick="setSort('fav','fav')">★</th>
+        <th onclick="setSort('name','str')">Название</th>
+        <th onclick="setSort('ticker','str')">Тикер</th>
+        <th onclick="setSort('price','num')">Цена, ₽</th>
+        <th onclick="setSort('change_day','num')">Изм, %</th>
+        <th onclick="setSort('qty','num')">Кол-во, шт</th>
+        <th onclick="setSort('avg','num')">Ср. цена</th>
+        <th onclick="setSort('val','num')">Стоимость</th>
+        <th onclick="setSort('rub','num')">P&L, ₽</th>
+        <th onclick="setSort('pct','num')">P&L, %</th>
+        <th onclick="setSort('volume','num')">Объем</th>
+      </tr>
+    </thead>
+    <tbody id="tbody"></tbody>
+  </table>
+</div>
 
 <script>
 let quotes = [], sort = { k: null, t: null, asc: true };
@@ -139,7 +168,6 @@ async function loadHistoryChart() {
     const maxV = Math.max(...vals) * 1.005 || 1;
     const range = (maxV - minV) || 1;
 
-    // Сетка и подписи оси Y
     ctx.strokeStyle = '#eee';
     ctx.fillStyle = '#7f8c8d';
     ctx.font = '12px sans-serif';
@@ -150,14 +178,12 @@ async function loadHistoryChart() {
       ctx.fillText(Math.round(valLabel).toLocaleString('ru-RU') + ' ₽', 8, y + 4);
     }
 
-    // Координаты точек
     const pts = hist.map((h, i) => {
       const x = hist.length === 1 ? (padL + W - padR) / 2 : padL + (W - padL - padR) * (i / (hist.length - 1));
       const y = padT + (H - padT - padB) * (1 - (h.value - minV) / range);
       return { x, y, date: h.date, val: h.value };
     });
 
-    // Линия графика
     if (pts.length > 1) {
       ctx.strokeStyle = '#3498db';
       ctx.lineWidth = 3;
@@ -166,7 +192,6 @@ async function loadHistoryChart() {
       ctx.stroke();
     }
 
-    // Точки и подписи дат/сумм
     pts.forEach(p => {
       ctx.fillStyle = '#2980b9';
       ctx.beginPath(); ctx.arc(p.x, p.y, 5, 0, Math.PI * 2); ctx.fill();
@@ -220,7 +245,7 @@ function updateSummary() {
   quotes.forEach(q => { const m = metrics(q); if (m.has) { any = true; cur += m.val; if (m.avg > 0) inv += m.inv; } });
   const box = document.getElementById('sumBox');
   if (!any) { box.style.display = 'none'; return; }
-  box.style.display = 'flex';
+  box.style.display = '';
   document.getElementById('totInv').innerText = money(inv) + ' ₽';
   document.getElementById('totCur').innerText = money(cur) + ' ₽';
   const rub = inv > 0 ? cur - inv : 0, pct = inv > 0 ? (rub / inv) * 100 : 0;
@@ -282,7 +307,7 @@ function render() {
     sp.onclick = () => { favs.has(item.ticker) ? favs.delete(item.ticker) : favs.add(item.ticker); save(); render(); };
     tdStar.appendChild(sp);
 
-    const tdName = document.createElement('td'); tdName.style.fontWeight = 'bold'; tdName.innerText = item.name;
+    const tdName = document.createElement('td'); tdName.style.fontWeight = 'bold'; tdName.innerText = item.name; tdName.title = item.name;
     const tdTick = document.createElement('td'); tdTick.innerText = item.ticker;
     const tdPrice = document.createElement('td'); tdPrice.innerText = item.price;
     const tdChg = document.createElement('td'); tdChg.innerText = item.change_day;
@@ -298,13 +323,13 @@ function render() {
 
     const pData = port[item.ticker] || {};
     const tdQty = document.createElement('td'), inQty = document.createElement('input');
-    inQty.type = 'number'; inQty.step = '1'; inQty.min = '0'; inQty.className = 'p-in'; inQty.placeholder = '0';
+    inQty.type = 'number'; inQty.inputMode = 'numeric'; inQty.step = '1'; inQty.min = '0'; inQty.className = 'p-in'; inQty.placeholder = '0';
     inQty.value = pData.qty || '';
     inQty.oninput = e => onEdit(item.ticker, 'qty', e.target.value, tr, tdVal, tdRub, tdPct);
     tdQty.appendChild(inQty);
 
     const tdAvg = document.createElement('td'), inAvg = document.createElement('input');
-    inAvg.type = 'number'; inAvg.step = '0.01'; inAvg.min = '0'; inAvg.className = 'p-in'; inAvg.placeholder = '0.00';
+    inAvg.type = 'number'; inAvg.inputMode = 'decimal'; inAvg.step = '0.01'; inAvg.min = '0'; inAvg.className = 'p-in'; inAvg.placeholder = '0.00';
     inAvg.value = pData.avg || '';
     inAvg.oninput = e => onEdit(item.ticker, 'avg', e.target.value, tr, tdVal, tdRub, tdPct);
     tdAvg.appendChild(inAvg);
@@ -321,8 +346,11 @@ async function initUserData() {
     const serverData = await res.json();
     favs = new Set(serverData.favorites || []);
     port = serverData.portfolio || {};
-    updateCounters();
-  } catch (e) { console.error(e); }
+  } catch (e) {
+    favs = new Set(JSON.parse(localStorage.getItem('moex_favorites') || '[]'));
+    port = JSON.parse(localStorage.getItem('moex_portfolio') || '{}');
+  }
+  updateCounters();
 }
 
 async function loadQuotes() {
@@ -333,13 +361,19 @@ async function loadQuotes() {
     document.getElementById('status').innerText = 'Обновлено: ' + json.updated_at + ' | Акций: ' + quotes.length;
     updateSummary(); render();
     if (chartVisible) loadHistoryChart();
-  } catch (e) { console.error(e); }
+  } catch (e) {
+    document.getElementById('status').innerText = 'Ошибка связи с сервером...';
+  }
 }
 
 async function start() {
   await initUserData();
   await loadQuotes();
   setInterval(loadQuotes, 15000);
+}
+
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('/sw.js').catch(() => {});
 }
 
 start();

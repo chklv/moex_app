@@ -2,9 +2,11 @@ import os
 import json
 import time
 import requests
+import uvicorn
 from datetime import datetime
 from bs4 import BeautifulSoup
 from fastapi import FastAPI, Body
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 from apscheduler.schedulers.background import BackgroundScheduler
 from contextlib import asynccontextmanager
@@ -23,6 +25,7 @@ quotes_cache = {
     "data": []
 }
 
+
 def load_json(path: str, default):
     if os.path.exists(path):
         try:
@@ -32,12 +35,14 @@ def load_json(path: str, default):
             print(f"Ошибка чтения {path}: {e}")
     return default
 
+
 def save_json(path: str, data):
     try:
         with open(path, "w", encoding="utf-8") as f:
             json.dump(data, f, ensure_ascii=False, indent=2)
     except Exception as e:
         print(f"Ошибка записи {path}: {e}")
+
 
 def parse_price(val: str) -> float:
     if not val:
@@ -47,6 +52,7 @@ def parse_price(val: str) -> float:
         return float(cleaned)
     except ValueError:
         return 0.0
+
 
 def record_portfolio_snapshot(quotes_list: list):
     user_data = load_json(DATA_FILE, {"favorites": [], "portfolio": {}})
@@ -74,7 +80,7 @@ def record_portfolio_snapshot(quotes_list: list):
 
     today_str = datetime.now().strftime("%Y-%m-%d")
     history = load_json(HISTORY_FILE, [])
-    
+
     snapshot = {
         "date": today_str,
         "value": round(total_val, 2),
@@ -89,19 +95,20 @@ def record_portfolio_snapshot(quotes_list: list):
 
     save_json(HISTORY_FILE, history)
 
+
 def update_quotes_job():
     try:
         response = requests.get(FULL_URL, headers=HEADERS, timeout=10)
         response.raise_for_status()
         response.encoding = 'utf-8'
         soup = BeautifulSoup(response.text, "html.parser")
-        
+
         table = soup.find("table", class_="simple-little-table")
         if not table:
             tables = soup.find_all("table")
             if tables:
                 table = max(tables, key=lambda t: len(t.find_all("tr")))
-        
+
         if not table:
             return
 
@@ -109,7 +116,7 @@ def update_quotes_job():
         for row in table.find_all("tr")[1:]:
             raw_cols = [col.get_text(strip=True) for col in row.find_all(["td", "th"])]
             cols = [c for c in raw_cols if c != ""]
-            
+
             if len(cols) >= 10 and cols[0].isdigit():
                 parsed_data.append({
                     "name": cols[1],
@@ -122,15 +129,16 @@ def update_quotes_job():
                     "change_month": cols[8],
                     "cap_rub": cols[11] if len(cols) > 11 else ""
                 })
-        
+
         if parsed_data:
             quotes_cache["data"] = parsed_data
             quotes_cache["updated_at"] = time.strftime("%H:%M:%S")
             record_portfolio_snapshot(parsed_data)
             print(f"[{quotes_cache['updated_at']}] Обновлено {len(parsed_data)} котировок")
-            
+
     except Exception as e:
         print(f"Ошибка при парсинге: {e}")
+
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -141,19 +149,60 @@ async def lifespan(app: FastAPI):
     yield
     scheduler.shutdown()
 
+
 app = FastAPI(title="MOEX Quotes Service", lifespan=lifespan)
+
+# Разрешаем запросы с любых доменов и из мобильных обёрток (Capacitor/TWA)
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+
+def serve_static_if_exists(filename: str, media_type: str = None):
+    if os.path.exists(filename):
+        return FileResponse(filename, media_type=media_type)
+    return JSONResponse(status_code=404, content={"detail": f"File {filename} not found"})
+
 
 @app.get("/")
 async def read_root():
     return FileResponse("index.html")
 
+
+# --- Маршруты для PWA и Android ---
+@app.get("/manifest.json")
+async def get_manifest():
+    return serve_static_if_exists("manifest.json", media_type="application/manifest+json")
+
+
+@app.get("/sw.js")
+async def get_sw():
+    return serve_static_if_exists("sw.js", media_type="application/javascript")
+
+
+@app.get("/icon-192.png")
+async def get_icon_192():
+    return serve_static_if_exists("icon-192.png", media_type="image/png")
+
+
+@app.get("/icon-512.png")
+async def get_icon_512():
+    return serve_static_if_exists("icon-512.png", media_type="image/png")
+
+
+# --- API котировок и портфеля ---
 @app.get("/api/quotes")
 async def get_quotes():
     return JSONResponse(content=quotes_cache)
 
+
 @app.get("/api/user-data")
 async def api_get_user_data():
     return JSONResponse(content=load_json(DATA_FILE, {"favorites": [], "portfolio": {}}))
+
 
 @app.post("/api/user-data")
 async def api_save_user_data(payload: dict = Body(...)):
@@ -162,6 +211,12 @@ async def api_save_user_data(payload: dict = Body(...)):
         record_portfolio_snapshot(quotes_cache["data"])
     return JSONResponse(content={"status": "ok"})
 
+
 @app.get("/api/history")
 async def api_get_history():
     return JSONResponse(content=load_json(HISTORY_FILE, []))
+
+
+if __name__ == "__main__":
+    port = int(os.environ.get("PORT", 8000))
+    uvicorn.run("main:app", host="0.0.0.0", port=port)
