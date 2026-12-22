@@ -218,6 +218,12 @@
     .cap-box .stat-val { font-size: 15px; }
   }
 
+  .yr-bar-wrap { width: 110px; height: 8px; background: #e2e8f0; border-radius: 4px; position: relative; display: inline-block; vertical-align: middle; margin-right: 6px; }
+  .yr-bar-fill { height: 100%; background: linear-gradient(90deg, #ef4444, #f59e0b, #10b981); border-radius: 4px; }
+  .yr-bar-dot { width: 10px; height: 10px; border-radius: 50%; background: #1e293b; border: 2px solid #fff; position: absolute; top: -1px; transform: translateX(-50%); box-shadow: 0 0 2px rgba(0,0,0,0.4); }
+  body.dark .yr-bar-wrap { background: #334155; }
+  body.dark .yr-bar-dot { background: #38bdf8; border-color: #0f172a; }
+
 </style>
 
 </head>
@@ -292,6 +298,7 @@
 
 <div class="tabs">
   <button class="tab-btn active" id="tabBtn-shares" onclick="switchTab('shares')">📈 Акции</button>
+  <button class="tab-btn" id="tabBtn-yearly" onclick="switchTab('yearly')">📊 Изменения за год</button>
   <button class="tab-btn" id="tabBtn-divs" onclick="switchTab('divs')">💰 Дивиденды</button>
   <button class="tab-btn" id="tabBtn-bonds" onclick="switchTab('bonds')">🏛 Облигации</button>
 </div>
@@ -414,6 +421,33 @@
     </table>
   </div>
 </div>
+
+<div id="view-yearly" style="display:none;">
+  <div class="controls">
+    <label class="btn-lbl"><input type="checkbox" id="onlyMyYearly" onchange="renderYearly()"> Мои акции (портфель / избранное)</label>
+    <input type="text" id="searchYearly" placeholder="Поиск по компании или тикеру..." onkeyup="renderYearly()">
+    <span id="yearlyStatus" style="font-size:12px; color:#64748b;"></span>
+  </div>
+
+  <div class="table-wrap">
+    <table id="yearlyTable">
+      <thead>
+        <tr>
+          <th style="text-align:left;" onclick="setYearlySort('name','str')">Название</th>
+          <th style="text-align:left;" onclick="setYearlySort('ticker','str')">Тикер</th>
+          <th onclick="setYearlySort('min_year','num')">Мин. за год, ₽</th>
+          <th onclick="setYearlySort('price','num')">Текущая, ₽</th>
+          <th onclick="setYearlySort('max_year','num')">Макс. за год, ₽</th>
+          <th onclick="setYearlySort('pos_pct','num')">Положение в диапазоне</th>
+          <th onclick="setYearlySort('from_min_pct','num')">От мин., %</th>
+          <th onclick="setYearlySort('to_max_pct','num')">До макс., %</th>
+        </tr>
+      </thead>
+      <tbody id="yearlyBody"></tbody>
+    </table>
+  </div>
+</div>
+
 
 <div id="view-divs" style="display:none;">
   <div class="controls">
@@ -619,13 +653,97 @@ function matchSector(ticker) {
 
 function switchTab(tab) {
   currentTab = tab;
-  ['shares', 'divs', 'bonds'].forEach(t => {
-    document.getElementById('view-' + t).style.display = (t === tab) ? 'block' : 'none';
-    document.getElementById('tabBtn-' + t).classList.toggle('active', t === tab);
+  ['shares', 'yearly', 'divs', 'bonds'].forEach(t => {
+    const viewEl = document.getElementById('view-' + t);
+    const btnEl = document.getElementById('tabBtn-' + t);
+    if (viewEl) viewEl.style.display = (t === tab) ? 'block' : 'none';
+    if (btnEl) btnEl.classList.toggle('active', t === tab);
   });
+  if (tab === 'yearly') loadYearly();
   if (tab === 'divs' && dividends.length === 0) loadDividends();
   if (tab === 'bonds' && bondsData.ofz.length === 0 && bondsData.corp.length === 0) loadBonds();
   if (tab === 'shares') drawMarketMap();
+}
+
+function setYearlySort(k, t) {
+  if (yearlySort.k === k) yearlySort.asc = !yearlySort.asc;
+  else yearlySort = { k, t, asc: t === 'str' };
+  renderYearly();
+}
+
+function fmtPrice(v) {
+  if (!isFinite(v) || v <= 0) return '—';
+  return v >= 100 ? v.toLocaleString('ru-RU', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+                  : v.toLocaleString('ru-RU', { minimumFractionDigits: 2, maximumFractionDigits: 4 });
+}
+
+let yearlyData = [];
+let yearlySort = { k: 'pos_pct', t: 'num', asc: false };
+
+function setYearlySort(k, t) {
+  if (yearlySort.k === k) yearlySort.asc = !yearlySort.asc;
+  else yearlySort = { k, t, asc: t === 'str' };
+  renderYearly();
+}
+
+async function loadYearly() {
+  const st = document.getElementById('yearlyStatus');
+  if (st) st.innerText = 'Загрузка годовых данных с Мосбиржи...';
+  try {
+    const res = await fetch('/api/yearly-range');
+    const json = await res.json();
+    yearlyData = json.data || [];
+    if (st) st.innerText = yearlyData.length ? `Загружено бумаг: ${yearlyData.length}` : 'Нет данных';
+    renderYearly();
+  } catch (e) {
+    if (st) st.innerText = 'Ошибка загрузки данных';
+    console.error(e);
+  }
+}
+
+function renderYearly() {
+  const s = (document.getElementById('searchYearly')?.value || '').toLowerCase();
+  const onlyMy = document.getElementById('onlyMyYearly')?.checked || false;
+
+  let list = yearlyData.filter(item => {
+    const matchText = item.name.toLowerCase().includes(s) || item.ticker.toLowerCase().includes(s);
+    const isMine = favs.has(item.ticker) || (port[item.ticker] && port[item.ticker].qty > 0);
+    return matchText && (!onlyMy || isMine) && matchSector(item.ticker);
+  });
+
+  list = sortArray(list, yearlySort);
+
+  const tbody = document.getElementById('yearlyBody');
+  if (!tbody) return;
+  tbody.innerHTML = '';
+
+  list.forEach(item => {
+    const tr = document.createElement('tr');
+    if (port[item.ticker] && port[item.ticker].qty > 0) tr.classList.add('has-pos');
+    else if (favs.has(item.ticker)) tr.classList.add('fav-row');
+
+    const posClamped = Math.max(0, Math.min(100, item.pos_pct || 0));
+    const fromMinStr = item.from_min_pct > 0 ? `+${item.from_min_pct.toFixed(2)}%` : `${item.from_min_pct.toFixed(2)}%`;
+    const toMaxStr = `${item.to_max_pct.toFixed(2)}%`;
+
+    tr.innerHTML = `
+      <td style="text-align:left; font-weight:bold;">${item.name}</td>
+      <td style="text-align:left;">${item.ticker}</td>
+      <td>${fmtPrice(item.min_year)}</td>
+      <td style="font-weight:bold;">${fmtPrice(item.price)}</td>
+      <td>${fmtPrice(item.max_year)}</td>
+      <td>
+        <span class="yr-bar-wrap" title="${posClamped}% от годового диапазона">
+          <div class="yr-bar-fill" style="width:${posClamped}%;"></div>
+          <div class="yr-bar-dot" style="left:${posClamped}%;"></div>
+        </span>
+        <span style="font-size:12px; font-weight:600;">${posClamped.toFixed(0)}%</span>
+      </td>
+      <td class="${item.from_min_pct > 0 ? 'pos' : ''}">${fromMinStr}</td>
+      <td class="${item.to_max_pct < 0 ? 'neg' : 'pos'}">${toMaxStr}</td>
+    `;
+    tbody.appendChild(tr);
+  });
 }
 
 function switchBondType(type) {
@@ -639,6 +757,8 @@ function updateCounters() {
   document.getElementById('fCnt').innerText = favs.size;
   document.getElementById('pCnt').innerText = Object.entries(port).filter(([k, p]) => !k.startsWith('BOND:') && p.qty > 0).length;
 }
+
+
 
 async function save() {
   const payload = { favorites: [...favs], portfolio: port };

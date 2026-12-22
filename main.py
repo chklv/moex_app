@@ -1,3 +1,4 @@
+from datetime import timedelta
 import urllib3
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 import xml.etree.ElementTree as ET
@@ -15,6 +16,13 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 from apscheduler.schedulers.background import BackgroundScheduler
 from contextlib import asynccontextmanager
+from concurrent.futures import ThreadPoolExecutor
+yearly_cache = {"data": [], "updated_at": 0}
+import warnings
+from bs4 import XMLParsedAsHTMLWarning
+
+warnings.filterwarnings("ignore", category=XMLParsedAsHTMLWarning)
+
 
 BASE_URL = "https://smart-lab.ru"
 SHARES_URL = BASE_URL + "/q/shares/"
@@ -568,37 +576,78 @@ def update_macro_job():
 
     macro_cache["updated_at"] = time.strftime("%H:%M:%S")
 
-@asynccontextmanager
-async def lifespan(app: FastAPI):
-    scheduler = BackgroundScheduler()
-    now = datetime.now()
+def fetch_ticker_yearly_moex(item: dict):
+    ticker = item.get("ticker")
+    if not ticker:
+        return None
+    try:
+        date_from = (datetime.now(ZoneInfo("Europe/Moscow")) - timedelta(days=365)).strftime("%Y-%m-%d")
+        host = ".".join(["iss", "moex", "com"])
+        url = f"https://{host}/iss/history/engines/stock/markets/shares/boards/TQBR/securities/{ticker}.json?from={date_from}&limit=300&iss.meta=off&iss.only=history&history.columns=TRADEDATE,LOW,HIGH,CLOSE"
 
-    # next_run_time=now запускает задачи сразу при старте в фоновых потоках
-    scheduler.add_job(update_quotes_job, "interval", seconds=30, next_run_time=now)
-    scheduler.add_job(update_bonds_job, "interval", minutes=5, next_run_time=now)
-    scheduler.add_job(update_dividends_job, "interval", minutes=30, next_run_time=now)
-    scheduler.add_job(update_news_job, "interval", minutes=5, next_run_time=now)
-    scheduler.add_job(update_macro_job, "interval", minutes=1, next_run_time=now)
+        resp = requests.get(url, headers=HEADERS, timeout=10, verify=False)
+        if resp.status_code != 200:
+            return None
+        rows = resp.json().get("history", {}).get("data", [])
+        lows = [float(r[1]) for r in rows if r[1] is not None and float(r[1]) > 0]
+        highs = [float(r[2]) for r in rows if r[2] is not None and float(r[2]) > 0]
 
-    scheduler.start()
-    yield
-    scheduler.shutdown()
+        cur_str = str(item.get("price", "0")).replace(" ", "").replace(",", ".")
+        cur_price = float(cur_str) if cur_str not in ("", "—", "-") else 0.0
 
+        if cur_price > 0:
+            lows.append(cur_price)
+            highs.append(cur_price)
 
-app = FastAPI(title="MOEX Quotes Service", lifespan=lifespan)
+        if not lows or not highs:
+            return None
 
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["*"],
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
+        min_y = min(lows)
+        max_y = max(highs)
+        pos_pct = ((cur_price - min_y) / (max_y - min_y) * 100) if (max_y > min_y and cur_price > 0) else 0.0
+        from_min_pct = ((cur_price - min_y) / min_y * 100) if (min_y > 0 and cur_price > 0) else 0.0
+        to_max_pct = ((cur_price - max_y) / max_y * 100) if (max_y > 0 and cur_price > 0) else 0.0
+
+        return {
+            "name": item.get("name", ticker),
+            "ticker": ticker,
+            "price": cur_price,
+            "min_year": round(min_y, 4),
+            "max_year": round(max_y, 4),
+            "pos_pct": round(pos_pct, 1),
+            "from_min_pct": round(from_min_pct, 2),
+            "to_max_pct": round(to_max_pct, 2),
+            "volume_rub": item.get("volume_rub", 0)
+        }
+    except Exception as e:
+        print(f"Yearly error {ticker}: {e}")
+        return None
 
 def serve_static_if_exists(filename: str, media_type: str = None):
     if os.path.exists(filename):
         return FileResponse(filename, media_type=media_type)
     return JSONResponse(status_code=404, content={"detail": f"File {filename} not found"})
 
+
+scheduler = BackgroundScheduler()
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    update_dividends_job()
+    update_bonds_job()
+    update_quotes_job()
+    update_news_job()
+    update_macro_job()
+    scheduler.add_job(update_quotes_job, "interval", seconds=30)
+    scheduler.add_job(update_dividends_job, "interval", minutes=30)
+    scheduler.add_job(update_bonds_job, "interval", minutes=15)
+    scheduler.add_job(update_news_job, "interval", minutes=10)
+    scheduler.add_job(update_macro_job, "interval", minutes=1)
+    scheduler.start()
+    yield
+    scheduler.shutdown()
+
+app = FastAPI(lifespan=lifespan)
 
 @app.get("/")
 async def read_root():
@@ -661,6 +710,44 @@ async def api_save_user_data(payload: dict = Body(...)):
         record_portfolio_snapshot(quotes_cache["data"])
     return JSONResponse(content={"status": "ok"})
 
+@app.get("/api/yearly-range")
+def get_yearly_range():
+    now_ts = time.time()
+    # Кэшируем годовые экстремумы на 1 час (3600 сек), но обновляем текущую цену из quotes_cache
+    if yearly_cache["data"] and (now_ts - yearly_cache["updated_at"] < 3600):
+        cur_prices = {}
+        for q in quotes_cache.get("data", []):
+            try:
+                cur_prices[q["ticker"]] = float(str(q["price"]).replace(" ", "").replace(",", "."))
+            except ValueError:
+                pass
+        updated_list = []
+        for row in yearly_cache["data"]:
+            item = dict(row)
+            cp = cur_prices.get(item["ticker"], item["price"])
+            if cp > 0:
+                item["price"] = cp
+                item["min_year"] = min(item["min_year"], cp)
+                item["max_year"] = max(item["max_year"], cp)
+                rng = item["max_year"] - item["min_year"]
+                item["pos_pct"] = round(((cp - item["min_year"]) / rng * 100), 1) if rng > 0 else 0.0
+                item["from_min_pct"] = round(((cp - item["min_year"]) / item["min_year"] * 100), 2) if item["min_year"] > 0 else 0.0
+                item["to_max_pct"] = round(((cp - item["max_year"]) / item["max_year"] * 100), 2) if item["max_year"] > 0 else 0.0
+            updated_list.append(item)
+        return {"data": updated_list}
+
+    source_quotes = quotes_cache.get("data", [])
+    if not source_quotes:
+        return {"data": []}
+
+    with ThreadPoolExecutor(max_workers=12) as pool:
+        results = list(pool.map(fetch_ticker_yearly_moex, source_quotes))
+
+    clean = [r for r in results if r is not None]
+    if clean:
+        yearly_cache["data"] = clean
+        yearly_cache["updated_at"] = now_ts
+    return {"data": clean}
 
 @app.get("/api/history")
 async def api_get_history():
