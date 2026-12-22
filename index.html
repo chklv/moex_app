@@ -60,7 +60,7 @@
   .map-box { background: #fff; padding: 10px 14px; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); margin-bottom: 14px; }
   .map-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
   .map-canvas-wrap { width: 100%; border-radius: 6px; overflow: hidden; background: #1e293b; }
-  #marketMap { width: 100%; height: 290px; display: block; cursor: pointer; }
+  #marketMap { width: 100%; height: 380px; display: block; cursor: pointer; }
 
     .table-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; background: #fff; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); max-height: 75vh; }
   table { width: 100%; border-collapse: collapse; white-space: nowrap; }
@@ -159,7 +159,7 @@
     .sec-drop .action-btn { width: 100%; }
     .summary { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 12px; }
     .stat-val { font-size: 16px; }
-    #marketMap { height: 240px; }
+    #marketMap { height: 320px; }
     .table-wrap { max-height: 68vh; }
   }
 .movers-box { background: #fff; padding: 10px 14px; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); margin-bottom: 14px; }
@@ -902,13 +902,21 @@ function sliceTreemap(items, x, y, w, h, out) {
   }
 }
 
+function getTradeVolumeRub(q) {
+  if (q.volume_rub !== undefined && isFinite(Number(q.volume_rub)) && Number(q.volume_rub) > 0) {
+    return Number(q.volume_rub);
+  }
+  const v = num(q.volume);
+  return isFinite(v) && v > 0 ? v * 1_000_000 : 0;
+}
+
 function drawMarketMap() {
   if (mapCollapsed) return;
   const canvas = document.getElementById('marketMap');
   if (!canvas) return;
   const dpr = window.devicePixelRatio || 1;
   const cssW = canvas.clientWidth || 800;
-  const cssH = canvas.clientHeight || 280;
+  const cssH = canvas.clientHeight || 380;
   canvas.width = Math.round(cssW * dpr);
   canvas.height = Math.round(cssH * dpr);
 
@@ -917,20 +925,21 @@ function drawMarketMap() {
   ctx.clearRect(0, 0, cssW, cssH);
 
   let pool = quotes.filter(q => matchSector(q.ticker)).map(q => {
-    const m = metrics(q);
-    const cap = num(q.cap_rub);
-    const w = mapScope === 'mine' ? (m.has ? m.val : (favs.has(q.ticker) ? Math.max(cap, 1) : 0)) : (cap > 0 ? cap : 1);
+    const volRub = getTradeVolumeRub(q);
     return {
       ticker: q.ticker,
       name: q.name,
+      sector: tickerSector[q.ticker.toUpperCase()] || 'Прочие',
       chgStr: q[mapPeriod] || '0%',
       chg: num(q[mapPeriod]),
-      weight: w
+      volStr: q.volume || '0',
+      weight: volRub
     };
   });
 
   if (mapScope === 'mine') {
     pool = pool.filter(it => favs.has(it.ticker) || (port[it.ticker] && port[it.ticker].qty > 0));
+    pool = pool.map(it => ({ ...it, weight: it.weight > 0 ? it.weight : 1 }));
   } else {
     pool = pool.filter(it => it.weight > 0).sort((a, b) => b.weight - a.weight).slice(0, 40);
   }
@@ -944,34 +953,84 @@ function drawMarketMap() {
     return;
   }
 
-  pool.sort((a, b) => b.weight - a.weight);
-  sliceTreemap(pool, 0, 0, cssW, cssH, mapRects);
-
-  mapRects.forEach(r => {
-    ctx.fillStyle = tileColor(r.chg);
-    ctx.fillRect(r.x, r.y, r.w, r.h);
-    ctx.strokeStyle = '#0f172a';
-    ctx.lineWidth = 1.5;
-    ctx.strokeRect(r.x + 0.5, r.y + 0.5, Math.max(0, r.w - 1), Math.max(0, r.h - 1));
-
-    if (r.w > 34 && r.h > 22) {
-      const fSize = Math.max(10, Math.min(18, Math.floor(Math.min(r.w / 4.2, r.h / 2.3))));
-      ctx.fillStyle = '#ffffff';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.font = `bold ${fSize}px sans-serif`;
-
-      if (r.h > 38 && r.w > 46) {
-        ctx.fillText(r.ticker, r.x + r.w / 2, r.y + r.h / 2 - fSize * 0.55, r.w - 6);
-        ctx.font = `${Math.max(9, fSize - 2)}px sans-serif`;
-        ctx.fillStyle = 'rgba(255,255,255,0.9)';
-        ctx.fillText(r.chgStr, r.x + r.w / 2, r.y + r.h / 2 + fSize * 0.6, r.w - 6);
-      } else {
-        ctx.fillText(r.ticker, r.x + r.w / 2, r.y + r.h / 2, r.w - 4);
-      }
+  // Группируем бумаги по секторам
+  const secGroupsMap = {};
+  pool.forEach(item => {
+    if (!secGroupsMap[item.sector]) {
+      secGroupsMap[item.sector] = { sector: item.sector, weight: 0, items: [] };
     }
+    secGroupsMap[item.sector].weight += item.weight;
+    secGroupsMap[item.sector].items.push(item);
+  });
+
+  const secGroups = Object.values(secGroupsMap).sort((a, b) => b.weight - a.weight);
+
+  // 1-й уровень: разбиваем всю карту на прямоугольники секторов
+  const secRects = [];
+  sliceTreemap(secGroups, 0, 0, cssW, cssH, secRects);
+
+  const HEADER_H = 18; // высота шапки сектора
+  const PAD = 2;       // отступ между секторами
+
+  secRects.forEach(sr => {
+    const sx = sr.x + PAD;
+    const sy = sr.y + PAD;
+    const sw = Math.max(0, sr.w - PAD * 2);
+    const sh = Math.max(0, sr.h - PAD * 2);
+    if (sw <= 2 || sh <= 2) return;
+
+    // Фон рамки сектора
+    ctx.fillStyle = '#0f172a';
+    ctx.fillRect(sx, sy, sw, sh);
+
+    // Показываем заголовок сектора, если блок достаточно высокий
+    const showHeader = sh > 36 && sw > 42;
+    const innerY = showHeader ? sy + HEADER_H : sy;
+    const innerH = showHeader ? sh - HEADER_H : sh;
+
+    if (showHeader) {
+      ctx.fillStyle = '#1e293b';
+      ctx.fillRect(sx, sy, sw, HEADER_H);
+      ctx.fillStyle = '#e2e8f0';
+      ctx.font = 'bold 11px sans-serif';
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(sr.sector.toUpperCase(), sx + 5, sy + HEADER_H / 2, sw - 8);
+    }
+
+    // 2-й уровень: разбиваем область внутри сектора на отдельные акции
+    const sortedItems = [...sr.items].sort((a, b) => b.weight - a.weight);
+    const itemRects = [];
+    sliceTreemap(sortedItems, sx, innerY, sw, innerH, itemRects);
+
+    itemRects.forEach(r => {
+      mapRects.push(r); // сохраняем для кликов по тикерам
+      ctx.fillStyle = tileColor(r.chg);
+      ctx.fillRect(r.x, r.y, r.w, r.h);
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(r.x + 0.5, r.y + 0.5, Math.max(0, r.w - 1), Math.max(0, r.h - 1));
+
+      if (r.w > 32 && r.h > 20) {
+        const fSize = Math.max(10, Math.min(17, Math.floor(Math.min(r.w / 4.2, r.h / 2.3))));
+        ctx.fillStyle = '#ffffff';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.font = `bold ${fSize}px sans-serif`;
+
+        if (r.h > 36 && r.w > 44) {
+          ctx.fillText(r.ticker, r.x + r.w / 2, r.y + r.h / 2 - fSize * 0.55, r.w - 6);
+          ctx.font = `${Math.max(9, fSize - 2)}px sans-serif`;
+          ctx.fillStyle = 'rgba(255,255,255,0.9)';
+          ctx.fillText(r.chgStr, r.x + r.w / 2, r.y + r.h / 2 + fSize * 0.6, r.w - 6);
+        } else {
+          ctx.fillText(r.ticker, r.x + r.w / 2, r.y + r.h / 2, r.w - 4);
+        }
+      }
+    });
   });
 }
+
 
 document.getElementById('marketMap').addEventListener('click', (e) => {
   const rect = e.target.getBoundingClientRect();

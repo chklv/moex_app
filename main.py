@@ -128,9 +128,9 @@ def record_portfolio_snapshot(quotes_list: list):
 
     save_json(HISTORY_FILE, history)
 
-def fetch_moex_weekend_prices() -> dict:
-    """Получает актуальные цены с Московской биржи (включая сессию выходного дня)."""
-    base = "https://iss." + "moex.com"
+def fetch_moex_prices() -> dict:
+    """Получает точный денежный оборот торгов (VALTODAY) и котировки с Мосбиржи (TQBR)."""
+    base = "https://moex.com"
     path = "/iss/engines/stock/markets/shares/boards/TQBR/securities.json"
     query = (
         "?iss.meta=off&iss.only=marketdata,securities"
@@ -156,29 +156,50 @@ def fetch_moex_weekend_prices() -> dict:
             if price is not None:
                 sign = "+" if (chg is not None and float(chg) > 0) else ""
                 chg_str = f"{sign}{float(chg):.2f}%" if chg is not None else "0.00%"
-                vol_mln = f"{round(float(val_today) / 1_000_000):,}".replace(",", " ") if val_today else "0"
+
+                val_rub = float(val_today) if val_today is not None else 0.0
+                vol_mln = f"{round(val_rub / 1_000_000):,}".replace(",", " ") if val_rub > 0 else "0"
                 time_str = systime.split(" ")[1] if (systime and " " in systime) else ""
 
                 moex_map[secid] = {
                     "price": str(price),
                     "change_day": chg_str,
                     "volume": vol_mln,
+                    "volume_rub": val_rub,
                     "time": time_str
                 }
-        print(f"MOEX TQBR загружено бумаг: {len(moex_map)}")
         return moex_map
     except Exception as e:
-        print(f"Ошибка получения выходных котировок MOEX: {e}")
+        print(f"Ошибка получения котировок MOEX: {e}")
         return {}
+
+def parse_smartlab_volume_rub(vol_str: str) -> float:
+    """Резервный парсер объёма со Smart-Lab (таблица показывает объём в млн руб)."""
+    if not vol_str:
+        return 0.0
+    s = vol_str.lower().replace("\xa0", "").replace(" ", "").replace(",", ".")
+    mult = 1_000_000.0
+    if "млрд" in s:
+        mult = 1_000_000_000.0
+        s = s.replace("млрд", "")
+    elif "млн" in s:
+        mult = 1_000_000.0
+        s = s.replace("млн", "")
+    elif "тыс" in s:
+        mult = 1_000.0
+        s = s.replace("тыс", "")
+    try:
+        return float(s) * mult
+    except ValueError:
+        return 0.0
 
 def update_quotes_job():
     try:
-        # Определяем текущий день недели по Москве (5 = суббота, 6 = воскресенье)
         msk_now = datetime.now(ZoneInfo("Europe/Moscow"))
         is_weekend = msk_now.weekday() in (5, 6)
 
-        # Если выходной — заранее забираем актуальные сделки с Мосбиржи
-        moex_weekend = fetch_moex_weekend_prices() if is_weekend else {}
+        # Всегда забираем реальный оборот в рублях (VALTODAY) с Московской биржи
+        moex_data = fetch_moex_prices()
 
         soup = fetch_soup(f"{SHARES_URL}?_={int(time.time())}")
         table = soup.find("table", class_="simple-little-table")
@@ -231,16 +252,19 @@ def update_quotes_job():
                 chg_day = get_val(idx_chg_day)
 
             volume = get_val(idx_vol)
+            volume_rub = parse_smartlab_volume_rub(volume)
             trade_time = get_val(idx_time)
 
-            # В выходные дни подменяем цену, изменение, объем и время данными с Мосбиржи
-            if is_weekend and ticker in moex_weekend:
-                price_clean = moex_weekend[ticker]["price"]
-                chg_day = moex_weekend[ticker]["change_day"]
-                if moex_weekend[ticker]["volume"] != "0":
-                    volume = moex_weekend[ticker]["volume"]
-                if moex_weekend[ticker]["time"]:
-                    trade_time = moex_weekend[ticker]["time"]
+            # Перезаписываем объём официальным оборотом Мосбиржи (с учётом лотов SBER и SBERP)
+            if ticker in moex_data:
+                if moex_data[ticker]["volume_rub"] > 0:
+                    volume = moex_data[ticker]["volume"]
+                    volume_rub = moex_data[ticker]["volume_rub"]
+                if is_weekend:
+                    price_clean = moex_data[ticker]["price"]
+                    chg_day = moex_data[ticker]["change_day"]
+                    if moex_data[ticker]["time"]:
+                        trade_time = moex_data[ticker]["time"]
 
             parsed_data.append({
                 "name": get_val(idx_name),
@@ -248,6 +272,7 @@ def update_quotes_job():
                 "price": price_clean,
                 "change_day": chg_day,
                 "volume": volume,
+                "volume_rub": volume_rub,
                 "time": trade_time,
                 "change_week": get_val(idx_chg_week),
                 "change_month": get_val(idx_chg_month),
@@ -255,7 +280,7 @@ def update_quotes_job():
             })
 
         if parsed_data:
-            source_label = "MOEX (выходной)" if is_weekend else "Smart-Lab (будни)"
+            source_label = "MOEX (выходной)" if is_weekend else "MOEX + Smart-Lab (будни)"
             quotes_cache["data"] = parsed_data
             quotes_cache["updated_at"] = f"{time.strftime('%H:%M:%S')} · {source_label}"
             record_portfolio_snapshot(parsed_data)
