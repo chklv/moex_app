@@ -12,20 +12,17 @@
   * { box-sizing: border-box; }
   body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; margin: 16px; background: #f4f5f7; color: #333; -webkit-tap-highlight-color: transparent; }
   .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 12px; flex-wrap: wrap; }
-
   .macro-bar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 14px; }
   .macro-card { background: #fff; padding: 10px 14px; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); display: flex; justify-content: space-between; align-items: center; gap: 6px; }
   .macro-name { font-size: 12px; color: #64748b; font-weight: 600; }
   .macro-val { font-size: 16px; font-weight: bold; color: #1e293b; font-variant-numeric: tabular-nums; }
   .macro-chg { font-size: 12px; font-weight: bold; }
-
   .tabs { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
   .tab-btn { padding: 9px 16px; border: 1px solid #cbd5e1; background: #fff; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; color: #334155; transition: 0.15s; }
   .tab-btn.active { background: #2c3e50; color: #fff; border-color: #2c3e50; }
   .sub-tabs { display: flex; gap: 8px; align-items: center; }
   .sub-btn { padding: 7px 12px; border: 1px solid #ccc; background: #fff; border-radius: 6px; font-size: 13px; cursor: pointer; }
   .sub-btn.active { background: #3498db; color: #fff; border-color: #3498db; font-weight: bold; }
-
   .summary { display: flex; gap: 24px; background: #fff; padding: 12px 16px; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); margin-bottom: 14px; flex-wrap: wrap; }
   .chart-box { background: #fff; padding: 14px 16px; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); margin-bottom: 14px; }
   .stat { display: flex; flex-direction: column; }
@@ -37,14 +34,12 @@
   .btn-lbl, .action-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-size: 14px; cursor: pointer; background: #fff; padding: 8px 12px; border: 1px solid #ccc; border-radius: 6px; min-height: 38px; user-select: none; color: #333; }
   .action-btn:hover { background: #eef2f5; }
   .action-btn:active, .btn-lbl:active { background: #e2e8f0; }
-
   .sec-drop { position: relative; display: inline-flex; }
   .sec-menu { display: none; position: absolute; top: calc(100% + 4px); left: 0; min-width: 220px; max-height: 280px; overflow-y: auto; background: #fff; border: 1px solid #ccc; border-radius: 8px; box-shadow: 0 6px 16px rgba(0,0,0,0.15); z-index: 100; padding: 4px; }
   .sec-menu.open { display: block; }
   .sec-opt { padding: 8px 12px; font-size: 13px; border-radius: 6px; cursor: pointer; color: #333; white-space: nowrap; }
   .sec-opt:hover { background: #eef2f5; }
   .sec-opt.active { background: #2c3e50; color: #fff; font-weight: 600; }
-
   .news-box { background: #fff; padding: 10px 14px; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); margin-bottom: 14px; }
   .news-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
   .news-filters { display: flex; gap: 6px; flex-wrap: wrap; }
@@ -56,113 +51,72 @@
   .news-src { font-size: 11px; font-weight: 600; padding: 1px 6px; border-radius: 4px; background: #eef2f7; color: #2c3e50; white-space: nowrap; }
   .news-link { color: #1e293b; text-decoration: none; }
   .news-link:hover { color: #2980b9; text-decoration: underline; }
-
   .map-box { background: #fff; padding: 10px 14px; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); margin-bottom: 14px; }
   .map-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
   .map-canvas-wrap { width: 100%; border-radius: 6px; overflow: hidden; background: #1e293b; }
   #marketMap { width: 100%; height: 380px; display: block; cursor: pointer; }
-
-    .table-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; background: #fff; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); max-height: 75vh; }
+  .table-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; background: #fff; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); max-height: 75vh; }
   table { width: 100%; border-collapse: collapse; white-space: nowrap; }
   th, td { padding: 10px; text-align: right; border-bottom: 1px solid #eee; font-size: 14px; }
   th { background: #2c3e50; color: #fff; position: sticky; top: 0; z-index: 2; cursor: pointer; user-select: none; }
-
-  #sharesTable th:nth-child(1), #sharesTable td:nth-child(1) { text-align: center; width: 38px; min-width: 38px; position: sticky; left: 0; z-index: 1; background: inherit; }
-  #sharesTable th:nth-child(2), #sharesTable td:nth-child(2) { text-align: left; position: sticky; left: 38px; z-index: 1; background: inherit; max-width: 150px; overflow: hidden; text-overflow: ellipsis; }
-  #sharesTable th:nth-child(1), #sharesTable th:nth-child(2) { z-index: 3; background: #2c3e50; }
-  #sharesTable th:nth-child(3), #sharesTable td:nth-child(3) { text-align: left; }
-
-  #divsTable th:nth-child(1), #divsTable td:nth-child(1),
-  #divsTable th:nth-child(2), #divsTable td:nth-child(2),
-  #divsTable th:nth-child(3), #divsTable td:nth-child(3) { text-align: left; }
+  #sharesTable th:nth-child(1), #sharesTable td:nth-child(1), #etfTable th:nth-child(1), #etfTable td:nth-child(1) { text-align: center; width: 38px; min-width: 38px; position: sticky; left: 0; z-index: 1; background: inherit; }
+  #sharesTable th:nth-child(2), #sharesTable td:nth-child(2), #etfTable th:nth-child(2), #etfTable td:nth-child(2) { text-align: left; position: sticky; left: 38px; z-index: 1; background: inherit; max-width: 155px; overflow: hidden; text-overflow: ellipsis; }
+  #sharesTable th:nth-child(1), #sharesTable th:nth-child(2), #etfTable th:nth-child(1), #etfTable th:nth-child(2) { z-index: 3; background: #2c3e50; }
+  #sharesTable th:nth-child(3), #sharesTable td:nth-child(3), #etfTable th:nth-child(3), #etfTable td:nth-child(3) { text-align: left; }
+  #divsTable th:nth-child(1), #divsTable td:nth-child(1), #divsTable th:nth-child(2), #divsTable td:nth-child(2), #divsTable th:nth-child(3), #divsTable td:nth-child(3) { text-align: left; }
   #divsTable th:nth-child(1), #divsTable td:nth-child(1) { position: sticky; left: 0; z-index: 1; background: inherit; max-width: 150px; overflow: hidden; text-overflow: ellipsis; }
   #divsTable th:nth-child(1) { z-index: 3; background: #2c3e50; }
-
-  #bondsTable th:nth-child(1), #bondsTable td:nth-child(1),
-  #bondsTable th:nth-child(2), #bondsTable td:nth-child(2) { text-align: left; }
+  #bondsTable th:nth-child(1), #bondsTable td:nth-child(1), #bondsTable th:nth-child(2), #bondsTable td:nth-child(2) { text-align: left; }
   #bondsTable th:nth-child(1), #bondsTable td:nth-child(1) { position: sticky; left: 0; z-index: 1; background: inherit; max-width: 160px; overflow: hidden; text-overflow: ellipsis; }
   #bondsTable th:nth-child(1) { z-index: 3; background: #2c3e50; }
-
   tbody tr { background: #fff; }
   tbody tr:hover { background: #f9f9f9; }
   tbody tr.fav-row { background: #fffdf2; }
   tbody tr.has-pos td:nth-child(1) { box-shadow: inset 3px 0 0 #3498db; }
-
   .star { cursor: pointer; font-size: 20px; color: #ccc; padding: 2px 4px; display: inline-block; }
   .star.active { color: #f1c40f; }
   .pos { color: #27ae60; font-weight: bold; }
   .neg { color: #e74c3c; font-weight: bold; }
   .badge { display: inline-block; padding: 2px 6px; border-radius: 4px; font-size: 12px; font-weight: 600; background: #eef2f7; color: #2c3e50; }
-
   body.dark { background: #0f172a; color: #e2e8f0; }
-  body.dark .macro-card,
-  body.dark .summary,
-  body.dark .chart-box,
-  body.dark .news-box,
-  body.dark .map-box,
-  body.dark .table-wrap,
-  body.dark .tab-btn,
-  body.dark .sub-btn,
-  body.dark .btn-lbl,
-  body.dark .action-btn { background: #1e293b; color: #e2e8f0; border-color: #334155; box-shadow: none; }
-
+  body.dark .macro-card, body.dark .summary, body.dark .chart-box, body.dark .news-box, body.dark .map-box, body.dark .table-wrap, body.dark .tab-btn, body.dark .sub-btn, body.dark .btn-lbl, body.dark .action-btn { background: #1e293b; color: #e2e8f0; border-color: #334155; box-shadow: none; }
   body.dark .tab-btn.active { background: #3b82f6; border-color: #3b82f6; color: #fff; }
   body.dark .sub-btn.active { background: #2563eb; border-color: #2563eb; color: #fff; }
   body.dark .action-btn:hover { background: #263349; }
   body.dark .action-btn:active, body.dark .btn-lbl:active { background: #334155; }
-
-  body.dark input[type="text"],
-  body.dark .p-in { background: #0f172a; color: #f8fafc; border-color: #334155; }
-
-  body.dark .macro-name,
-  body.dark .stat-lbl,
-  body.dark .news-time,
-  body.dark #status { color: #94a3b8; }
-  body.dark .macro-val,
-  body.dark .news-link { color: #f1f5f9; }
+  body.dark input[type="text"], body.dark .p-in { background: #0f172a; color: #f8fafc; border-color: #334155; }
+  body.dark .macro-name, body.dark .stat-lbl, body.dark .news-time, body.dark #status { color: #94a3b8; }
+  body.dark .macro-val, body.dark .news-link { color: #f1f5f9; }
   body.dark .news-link:hover { color: #60a5fa; }
-
   body.dark .sec-menu { background: #1e293b; border-color: #334155; box-shadow: 0 6px 16px rgba(0,0,0,0.45); }
   body.dark .sec-opt { color: #e2e8f0; }
   body.dark .sec-opt:hover { background: #263349; }
   body.dark .sec-opt.active { background: #3b82f6; color: #fff; }
-
   body.dark .n-chip { background: #0f172a; color: #cbd5e1; border-color: #334155; }
   body.dark .n-chip.active { background: #3b82f6; color: #fff; border-color: #3b82f6; }
   body.dark .news-list { border-top-color: #334155; }
-  body.dark .news-src,
-  body.dark .badge { background: #334155; color: #e2e8f0; }
-
+  body.dark .news-src, body.dark .badge { background: #334155; color: #e2e8f0; }
   body.dark th { background: #0b1120; color: #f8fafc; }
-  body.dark #sharesTable th:nth-child(1), body.dark #sharesTable th:nth-child(2),
-  body.dark #divsTable th:nth-child(1), body.dark #bondsTable th:nth-child(1) { background: #0b1120; }
-
+  body.dark #sharesTable th:nth-child(1), body.dark #sharesTable th:nth-child(2), body.dark #etfTable th:nth-child(1), body.dark #etfTable th:nth-child(2), body.dark #divsTable th:nth-child(1), body.dark #bondsTable th:nth-child(1) { background: #0b1120; }
   body.dark tbody tr { background: #1e293b; }
   body.dark tbody tr:hover { background: #263349; }
   body.dark tbody tr.fav-row { background: #292518; }
   body.dark td { border-bottom-color: #334155; }
   body.dark .pos { color: #4ade80; }
   body.dark .neg { color: #f87171; }
-
   @media (max-width: 640px) {
-    body { margin: 10px; }
-    h2 { font-size: 18px; }
+    body { margin: 10px; } h2 { font-size: 18px; }
     .macro-bar { grid-template-columns: repeat(2, 1fr); gap: 8px; }
     .macro-card { flex-direction: column; align-items: flex-start; padding: 8px 10px; gap: 2px; }
-    .macro-val { font-size: 14px; }
-    .tabs { width: 100%; }
+    .macro-val { font-size: 14px; } .tabs { width: 100%; }
     .tab-btn { flex: 1; text-align: center; padding: 9px 8px; font-size: 13px; }
-    .controls { width: 100%; }
-    input[type="text"] { width: 100%; order: -1; }
+    .controls { width: 100%; } input[type="text"] { width: 100%; order: -1; }
     .btn-lbl, .action-btn { flex: 1 1 auto; font-size: 13px; padding: 8px 10px; }
-    .sec-drop { flex: 1 1 auto; }
-    .sec-drop .action-btn { width: 100%; }
+    .sec-drop { flex: 1 1 auto; } .sec-drop .action-btn { width: 100%; }
     .summary { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 12px; }
-    .stat-val { font-size: 16px; }
-    #marketMap { height: 320px; }
-    .table-wrap { max-height: 68vh; }
+    .stat-val { font-size: 16px; } #marketMap { height: 320px; } .table-wrap { max-height: 68vh; }
   }
-.movers-box { background: #fff; padding: 10px 14px; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); margin-bottom: 14px; }
+  .movers-box { background: #fff; padding: 10px 14px; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); margin-bottom: 14px; }
   .movers-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 8px; }
   .movers-col { border: 1px solid #e2e8f0; border-radius: 6px; padding: 8px 10px; background: #f8fafc; }
   .movers-title { font-size: 12px; font-weight: 700; margin-bottom: 6px; color: #334155; }
@@ -170,18 +124,13 @@
   .mover-row:hover { background: #e2e8f0; }
   .mover-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .mover-tick { color: #64748b; font-size: 11px; margin-left: 4px; }
-
   body.dark .movers-box { background: #1e293b; box-shadow: none; }
   body.dark .movers-col { background: #0f172a; border-color: #334155; }
   body.dark .movers-title { color: #cbd5e1; }
   body.dark .mover-row:hover { background: #1e293b; }
   body.dark .mover-tick { color: #94a3b8; }
-
-  @media (max-width: 640px) {
-    .movers-grid { grid-template-columns: 1fr; gap: 10px; }
-  }
-
-   .xray-box { background: #fff; padding: 16px; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); margin-bottom: 14px; }
+  @media (max-width: 640px) { .movers-grid { grid-template-columns: 1fr; gap: 10px; } }
+  .xray-box { background: #fff; padding: 16px; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); margin-bottom: 14px; }
   .xray-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 10px; }
   .xray-card { border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px; background: #f8fafc; }
   .xray-sec-bar { display: flex; height: 14px; border-radius: 7px; overflow: hidden; background: #e2e8f0; margin: 10px 0; }
@@ -193,39 +142,25 @@
   .reb-table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 6px; }
   .reb-table th, .reb-table td { padding: 6px 8px; border-bottom: 1px solid #e2e8f0; text-align: right; background: transparent !important; color: inherit !important; position: static !important; }
   .reb-table th:first-child, .reb-table td:first-child { text-align: left; }
-
   body.dark .xray-box { background: #1e293b; box-shadow: none; }
   body.dark .xray-card { background: #0f172a; border-color: #334155; }
   body.dark .xray-sec-bar { background: #334155; }
   body.dark .xray-alert { background: #451a03; color: #fde68a; border-color: #78350f; }
   body.dark .xray-ok { background: #052e16; color: #86efac; border-color: #14532d; }
   body.dark .reb-table th, body.dark .reb-table td { border-bottom-color: #334155; }
-
-  @media (max-width: 768px) {
-    .xray-grid { grid-template-columns: 1fr; }
-  }
-
- .cap-box { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 14px; }
+  @media (max-width: 768px) { .xray-grid { grid-template-columns: 1fr; } }
+  .cap-box { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 14px; }
   .cap-box .stat { background: #fff; padding: 10px 14px; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); border-left: 3px solid #2c3e50; }
   .cap-sub { font-size: 11px; color: #64748b; margin-top: 2px; }
-
   body.dark .cap-box .stat { background: #1e293b; border-left-color: #3b82f6; box-shadow: none; }
   body.dark .cap-sub { color: #94a3b8; }
-
-  @media (max-width: 640px) {
-    .cap-box { grid-template-columns: repeat(2, 1fr); gap: 8px; }
-    .cap-box .stat { padding: 8px 10px; }
-    .cap-box .stat-val { font-size: 15px; }
-  }
-
+  @media (max-width: 640px) { .cap-box { grid-template-columns: repeat(2, 1fr); gap: 8px; } .cap-box .stat { padding: 8px 10px; } .cap-box .stat-val { font-size: 15px; } }
   .yr-bar-wrap { width: 110px; height: 8px; background: #e2e8f0; border-radius: 4px; position: relative; display: inline-block; vertical-align: middle; margin-right: 6px; }
   .yr-bar-fill { height: 100%; background: linear-gradient(90deg, #ef4444, #f59e0b, #10b981); border-radius: 4px; }
   .yr-bar-dot { width: 10px; height: 10px; border-radius: 50%; background: #1e293b; border: 2px solid #fff; position: absolute; top: -1px; transform: translateX(-50%); box-shadow: 0 0 2px rgba(0,0,0,0.4); }
   body.dark .yr-bar-wrap { background: #334155; }
   body.dark .yr-bar-dot { background: #38bdf8; border-color: #0f172a; }
-
 </style>
-
 </head>
 <body>
 
@@ -243,57 +178,17 @@
 </div>
 
 <div class="macro-bar">
-  <div class="macro-card">
-    <div>
-      <div class="macro-name">Индекс MOEX</div>
-      <div class="macro-val" id="m-imoex-val">—</div>
-    </div>
-    <span class="macro-chg" id="m-imoex-chg"></span>
-  </div>
-  <div class="macro-card">
-    <div>
-      <div class="macro-name">USD / RUB</div>
-      <div class="macro-val" id="m-usd-val">—</div>
-    </div>
-    <span class="macro-chg" id="m-usd-chg"></span>
-  </div>
-  <div class="macro-card">
-    <div>
-      <div class="macro-name">Нефть Brent</div>
-      <div class="macro-val" id="m-brent-val">—</div>
-    </div>
-    <span class="macro-chg" id="m-brent-chg"></span>
-  </div>
-   <div class="macro-card">
-    <div>
-      <div class="macro-name">Золото</div>
-      <div class="macro-val" id="m-gold-val">—</div>
-    </div>
-    <span class="macro-chg" id="m-gold-chg"></span>
-  </div>
+  <div class="macro-card"><div><div class="macro-name">Индекс MOEX</div><div class="macro-val" id="m-imoex-val">—</div></div><span class="macro-chg" id="m-imoex-chg"></span></div>
+  <div class="macro-card"><div><div class="macro-name">USD / RUB</div><div class="macro-val" id="m-usd-val">—</div></div><span class="macro-chg" id="m-usd-chg"></span></div>
+  <div class="macro-card"><div><div class="macro-name">Нефть Brent</div><div class="macro-val" id="m-brent-val">—</div></div><span class="macro-chg" id="m-brent-chg"></span></div>
+  <div class="macro-card"><div><div class="macro-name">Золото</div><div class="macro-val" id="m-gold-val">—</div></div><span class="macro-chg" id="m-gold-chg"></span></div>
 </div>
 
 <div class="cap-box" id="globalCapBox" style="display:none;">
-  <div class="stat">
-    <span class="stat-lbl">💼 Весь капитал</span>
-    <span class="stat-val" id="gTotVal">0 ₽</span>
-    <span class="cap-sub" id="gSplit">Акции: 0% · Облигации: 0%</span>
-  </div>
-  <div class="stat">
-    <span class="stat-lbl">📈 Общий P&L</span>
-    <span class="stat-val" id="gTotPnl">0 ₽</span>
-    <span class="cap-sub" id="gTotInv">Вложено: 0 ₽</span>
-  </div>
-  <div class="stat">
-    <span class="stat-lbl">💰 Пассивный доход / год</span>
-    <span class="stat-val pos" id="gPassYear">0 ₽</span>
-    <span class="cap-sub" id="gPassSplit">Див: 0 ₽ · Куп: 0 ₽</span>
-  </div>
-  <div class="stat">
-    <span class="stat-lbl">🏦 Доходность капитала</span>
-    <span class="stat-val" id="gPassYield">0.00%</span>
-    <span class="cap-sub" id="gPassMonth">~0 ₽ / мес</span>
-  </div>
+  <div class="stat"><span class="stat-lbl">💼 Весь капитал</span><span class="stat-val" id="gTotVal">0 ₽</span><span class="cap-sub" id="gSplit">Акции: 0% · Облигации: 0%</span></div>
+  <div class="stat"><span class="stat-lbl">📈 Общий P&L</span><span class="stat-val" id="gTotPnl">0 ₽</span><span class="cap-sub" id="gTotInv">Вложено: 0 ₽</span></div>
+  <div class="stat"><span class="stat-lbl">💰 Пассивный доход / год</span><span class="stat-val pos" id="gPassYear">0 ₽</span><span class="cap-sub" id="gPassSplit">Див: 0 ₽ · Куп: 0 ₽</span></div>
+  <div class="stat"><span class="stat-lbl">🏦 Доходность капитала</span><span class="stat-val" id="gPassYield">0.00%</span><span class="cap-sub" id="gPassMonth">~0 ₽ / мес</span></div>
 </div>
 
 <div class="tabs">
@@ -301,6 +196,7 @@
   <button class="tab-btn" id="tabBtn-yearly" onclick="switchTab('yearly')">📊 Изменения за год</button>
   <button class="tab-btn" id="tabBtn-divs" onclick="switchTab('divs')">💰 Дивиденды</button>
   <button class="tab-btn" id="tabBtn-bonds" onclick="switchTab('bonds')">🏛 Облигации</button>
+  <button class="tab-btn" id="tabBtn-etf" onclick="switchTab('etf')">📦 Фонды / ETF</button>
 </div>
 
 <div id="view-shares">
@@ -312,7 +208,7 @@
       <div class="sec-menu" id="secMenu" style="display:none;"></div>
     </div>
     <button class="action-btn" onclick="toggleChart()">📊 График</button>
-     <button class="action-btn" onclick="toggleXray()">🩺 Рентген</button>
+    <button class="action-btn" onclick="toggleXray()">🩺 Рентген</button>
     <input type="text" id="search" placeholder="Поиск акций..." onkeyup="render()">
   </div>
 
@@ -328,7 +224,7 @@
     <canvas id="portChart" width="1000" height="200" style="width:100%; height:180px; display:block;"></canvas>
   </div>
 
-   <div class="xray-box" id="xrayBox" style="display:none;">
+  <div class="xray-box" id="xrayBox" style="display:none;">
     <div class="map-head" style="margin-bottom:0;">
       <span style="font-size:14px; font-weight:bold;">🩺 Рентген портфеля и умный ребалансировщик</span>
       <button class="n-chip" onclick="toggleXray()">Закрыть</button>
@@ -336,7 +232,7 @@
     <div id="xrayContent"></div>
   </div>
 
-   <div class="news-box" id="newsBox">
+  <div class="news-box" id="newsBox">
     <div class="news-head">
       <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
         <span style="font-size:13px; font-weight:bold; color:#2c3e50;">📰 Экономические новости</span>
@@ -353,8 +249,7 @@
       <div style="font-size:12px; color:#888;">Загрузка новостей...</div>
     </div>
   </div>
-
-   <div class="map-box" id="mapBox">
+  <div class="map-box" id="mapBox">
     <div class="map-head">
       <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
         <span style="font-size:13px; font-weight:bold; color:#2c3e50;">🗺 Карта рынка ММВБ</span>
@@ -375,7 +270,7 @@
     </div>
   </div>
 
-<div class="movers-box" id="moversBox">
+  <div class="movers-box" id="moversBox">
     <div class="map-head" style="margin-bottom:0;">
       <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
         <span style="font-size:13px; font-weight:bold;">🔥 Топ-10 за день</span>
@@ -428,14 +323,13 @@
     <input type="text" id="searchYearly" placeholder="Поиск по компании или тикеру..." onkeyup="renderYearly()">
     <span id="yearlyStatus" style="font-size:12px; color:#64748b;"></span>
   </div>
-
   <div class="table-wrap">
     <table id="yearlyTable">
       <thead>
         <tr>
           <th style="text-align:left;" onclick="setYearlySort('name','str')">Название</th>
           <th style="text-align:left;" onclick="setYearlySort('ticker','str')">Тикер</th>
-          <th onclick="setYearlySort('min_year','num')">Мин. за год, ₽</th>
+          <th style="text-align:left;" onclick="setYearlySort('min_year','num')">Мин. за год, ₽</th>
           <th onclick="setYearlySort('price','num')">Текущая, ₽</th>
           <th onclick="setYearlySort('max_year','num')">Макс. за год, ₽</th>
           <th onclick="setYearlySort('pos_pct','num')">Положение в диапазоне</th>
@@ -447,22 +341,18 @@
     </table>
   </div>
 </div>
-
-
 <div id="view-divs" style="display:none;">
   <div class="controls">
     <label class="btn-lbl"><input type="checkbox" id="onlyMyDivs" onchange="renderDivs()"> Мои акции (портфель / избранное)</label>
     <label class="btn-lbl"><input type="checkbox" id="onlyFutureDivs" checked onchange="renderDivs()"> Только предстоящие</label>
     <input type="text" id="searchDivs" placeholder="Поиск по компании или тикеру..." onkeyup="renderDivs()">
   </div>
-
   <div class="summary" id="divSumBox" style="display:none;">
     <div class="stat"><span class="stat-lbl">Дивиденды (грязными)</span><span class="stat-val" id="divTotGross">0 ₽</span></div>
     <div class="stat"><span class="stat-lbl">К получению (−13% НДФЛ)</span><span class="stat-val pos" id="divTotNet">0 ₽</span></div>
     <div class="stat"><span class="stat-lbl">В среднем в месяц</span><span class="stat-val" id="divTotMonth">0 ₽</span></div>
     <div class="stat"><span class="stat-lbl">Див. доходность портфеля</span><span class="stat-val" id="divTotYield">0.00%</span></div>
   </div>
-
   <div class="table-wrap">
     <table id="divsTable">
       <thead>
@@ -484,7 +374,6 @@
   </div>
 </div>
 
-
 <div id="view-bonds" style="display:none;">
   <div class="controls">
     <div class="sub-tabs">
@@ -494,14 +383,12 @@
     <label class="btn-lbl"><input type="checkbox" id="onlyMyBonds" onchange="renderBonds()"> Мой портфель (<span id="bPortCnt">0</span>)</label>
     <input type="text" id="searchBonds" placeholder="Поиск по выпуску или рейтингу..." onkeyup="renderBonds()">
   </div>
-
   <div class="summary" id="bondSumBox" style="display:none;">
     <div class="stat"><span class="stat-lbl">Вложено в облигации</span><span class="stat-val" id="bTotInv">0 ₽</span></div>
     <div class="stat"><span class="stat-lbl">Стоимость (+НКД)</span><span class="stat-val" id="bTotCur">0 ₽</span></div>
     <div class="stat"><span class="stat-lbl">P&L (₽ / %)</span><span class="stat-val" id="bTotPnl">0 ₽</span></div>
     <div class="stat"><span class="stat-lbl">Купоны в год (−13%)</span><span class="stat-val pos" id="bTotCoup">0 ₽</span></div>
   </div>
-
   <div class="table-wrap">
     <table id="bondsTable">
       <thead>
@@ -528,22 +415,45 @@
   </div>
 </div>
 
+<div id="view-etf" style="display:none;">
+  <div class="controls">
+    <label class="btn-lbl"><input type="checkbox" id="onlyPortEtf" onchange="renderEtf()"> Мой портфель (<span id="ePortCnt">0</span>)</label>
+    <label class="btn-lbl"><input type="checkbox" id="onlyFavEtf" onchange="renderEtf()"> Избранное (<span id="eFavCnt">0</span>)</label>
+    <input type="text" id="searchEtf" placeholder="Поиск фондов (LQDT, TMOS, золото)..." onkeyup="renderEtf()">
+  </div>
+  <div class="summary" id="etfSumBox" style="display:none;">
+    <div class="stat"><span class="stat-lbl">Вложено в фонды</span><span class="stat-val" id="eTotInv">0 ₽</span></div>
+    <div class="stat"><span class="stat-lbl">Стоимость фондов</span><span class="stat-val" id="eTotCur">0 ₽</span></div>
+    <div class="stat"><span class="stat-lbl">P&L (₽)</span><span class="stat-val" id="eTotRub">0 ₽</span></div>
+    <div class="stat"><span class="stat-lbl">P&L (%)</span><span class="stat-val" id="eTotPct">0.00%</span></div>
+  </div>
+  <div class="table-wrap">
+    <table id="etfTable">
+      <thead>
+        <tr>
+          <th onclick="setEtfSort('fav','fav')">★</th>
+          <th onclick="setEtfSort('name','str')">Название</th>
+          <th onclick="setEtfSort('ticker','str')">Тикер</th>
+          <th onclick="setEtfSort('price','num')">Цена</th>
+          <th onclick="setEtfSort('change_day','num')">Изм, %</th>
+          <th onclick="setEtfSort('qty','num')">Кол-во, шт</th>
+          <th onclick="setEtfSort('avg','num')">Ср. цена</th>
+          <th onclick="setEtfSort('val','num')">Стоимость, ₽</th>
+          <th onclick="setEtfSort('rub','num')">P&L, ₽</th>
+          <th onclick="setEtfSort('pct','num')">P&L, %</th>
+          <th onclick="setEtfSort('volume','num')">Объём</th>
+        </tr>
+      </thead>
+      <tbody id="etfBody"></tbody>
+    </table>
+  </div>
+</div>
+
 <script>
-let quotes = new Array();
-let dividends = new Array();
-let bondsData = { ofz: new Array(), corp: new Array() };
-let newsItems = new Array();
-let mapRects = new Array();
-let tickerSector = {};
-
-let currentTab = 'shares', currentBondType = 'ofz';
-let mapPeriod = 'change_day', mapScope = 'market', mapCollapsed = false;
-let newsFilter = 'all', newsCollapsed = false;
-let selectedSector = 'all';
-
-let sort = { k: null, t: null, asc: true };
-let divSort = { k: null, t: null, asc: true };
-let bondSort = { k: null, t: null, asc: true };
+let quotes = [], etfs = [], dividends = [], bondsData = { ofz: [], corp: [] }, newsItems = [], mapRects = [], tickerSector = {};
+let currentTab = 'shares', currentBondType = 'ofz', mapPeriod = 'change_day', mapScope = 'market', mapCollapsed = false;
+let newsFilter = 'all', newsCollapsed = false, selectedSector = 'all';
+let sort = { k: null, t: null, asc: true }, etfSort = { k: null, t: null, asc: true }, divSort = { k: null, t: null, asc: true }, bondSort = { k: null, t: null, asc: true };
 let favs = new Set(), port = {}, chartVisible = false;
 
 function num(v) {
@@ -580,40 +490,28 @@ function toggleTheme() {
 
 (function initTheme() {
   const saved = localStorage.getItem('moex_dark_theme');
-  if (saved !== null) {
-    applyTheme(saved === '1');
-  } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
-    applyTheme(true);
-  }
+  if (saved !== null) applyTheme(saved === '1');
+  else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) applyTheme(true);
 })();
 
 function toggleSecMenu(e) {
   if (e) e.stopPropagation();
   const menu = document.getElementById('secMenu');
-  if (!menu) return;
-  menu.style.display = (menu.style.display === 'block') ? 'none' : 'block';
+  if (menu) menu.style.display = (menu.style.display === 'block') ? 'none' : 'block';
 }
 
 document.addEventListener('click', (e) => {
-  const drop = document.getElementById('secDrop');
-  const menu = document.getElementById('secMenu');
-  if (menu && drop && !drop.contains(e.target)) {
-    menu.style.display = 'none';
-  }
+  const drop = document.getElementById('secDrop'), menu = document.getElementById('secMenu');
+  if (menu && drop && !drop.contains(e.target)) menu.style.display = 'none';
 });
 
 function selectSector(val, label) {
   selectedSector = val;
-  const btn = document.getElementById('secBtn');
+  const btn = document.getElementById('secBtn'), menu = document.getElementById('secMenu');
   if (btn) btn.innerText = label + ' ▾';
-  const menu = document.getElementById('secMenu');
   if (menu) menu.style.display = 'none';
-  document.querySelectorAll('#secMenu .sec-opt').forEach(el => {
-    el.classList.toggle('active', el.dataset.val === val);
-  });
-  render();
-  drawMarketMap();
-  renderMovers();
+  document.querySelectorAll('#secMenu .sec-opt').forEach(el => el.classList.toggle('active', el.dataset.val === val));
+  render(); drawMarketMap(); renderMovers();
 }
 
 async function loadSectors() {
@@ -624,20 +522,17 @@ async function loadSectors() {
     const menu = document.getElementById('secMenu');
     if (!menu) return;
     menu.innerHTML = '';
-
     const addOption = (val, label) => {
       const div = document.createElement('div');
       div.className = 'sec-opt' + (val === selectedSector ? ' active' : '');
-      div.dataset.val = val;
-      div.innerText = label;
+      div.dataset.val = val; div.innerText = label;
       div.onclick = () => selectSector(val, label);
       menu.appendChild(div);
     };
-
     addOption('all', 'Все сектора');
     Object.entries(data).forEach(([secName, tickers]) => {
       addOption(secName, secName);
-      (tickers || new Array()).forEach(t => { tickerSector[t.toUpperCase()] = secName; });
+      (tickers || []).forEach(t => { tickerSector[t.toUpperCase()] = secName; });
     });
     addOption('__other__', 'Прочие');
   } catch (e) { console.error(e); }
@@ -646,14 +541,12 @@ async function loadSectors() {
 function matchSector(ticker) {
   if (selectedSector === 'all') return true;
   const sec = tickerSector[ticker.toUpperCase()];
-  if (selectedSector === '__other__') return !sec;
-  return sec === selectedSector;
+  return selectedSector === '__other__' ? !sec : sec === selectedSector;
 }
-
 
 function switchTab(tab) {
   currentTab = tab;
-  ['shares', 'yearly', 'divs', 'bonds'].forEach(t => {
+  ['shares', 'yearly', 'divs', 'bonds', 'etf'].forEach(t => {
     const viewEl = document.getElementById('view-' + t);
     const btnEl = document.getElementById('tabBtn-' + t);
     if (viewEl) viewEl.style.display = (t === tab) ? 'block' : 'none';
@@ -662,15 +555,9 @@ function switchTab(tab) {
   if (tab === 'yearly') loadYearly();
   if (tab === 'divs' && dividends.length === 0) loadDividends();
   if (tab === 'bonds' && bondsData.ofz.length === 0 && bondsData.corp.length === 0) loadBonds();
+  if (tab === 'etf' && etfs.length === 0) loadEtfs();
   if (tab === 'shares') drawMarketMap();
 }
-
-function setYearlySort(k, t) {
-  if (yearlySort.k === k) yearlySort.asc = !yearlySort.asc;
-  else yearlySort = { k, t, asc: t === 'str' };
-  renderYearly();
-}
-
 function fmtPrice(v) {
   if (!isFinite(v) || v <= 0) return '—';
   return v >= 100 ? v.toLocaleString('ru-RU', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
@@ -712,7 +599,6 @@ function renderYearly() {
   });
 
   list = sortArray(list, yearlySort);
-
   const tbody = document.getElementById('yearlyBody');
   if (!tbody) return;
   tbody.innerHTML = '';
@@ -754,11 +640,14 @@ function switchBondType(type) {
 }
 
 function updateCounters() {
-  document.getElementById('fCnt').innerText = favs.size;
-  document.getElementById('pCnt').innerText = Object.entries(port).filter(([k, p]) => !k.startsWith('BOND:') && p.qty > 0).length;
+  const etfSet = new Set(etfs.map(e => e.ticker));
+  document.getElementById('fCnt').innerText = [...favs].filter(t => !etfSet.has(t)).length;
+  document.getElementById('pCnt').innerText = Object.entries(port).filter(([k, p]) => !k.startsWith('BOND:') && !etfSet.has(k) && p.qty > 0).length;
+  const eFav = document.getElementById('eFavCnt');
+  const ePort = document.getElementById('ePortCnt');
+  if (eFav) eFav.innerText = [...favs].filter(t => etfSet.has(t)).length;
+  if (ePort) ePort.innerText = etfs.filter(e => port[e.ticker] && port[e.ticker].qty > 0).length;
 }
-
-
 
 async function save() {
   const payload = { favorites: [...favs], portfolio: port };
@@ -794,7 +683,7 @@ async function loadHistoryChart() {
     if (!hist || hist.length === 0) {
       ctx.fillStyle = isDark ? '#94a3b8' : '#888';
       ctx.font = '14px sans-serif';
-      ctx.fillText('История пока пуста. Укажите количество акций в портфеле, чтобы записать первую точку.', 20, H / 2);
+      ctx.fillText('История пока пуста. Укажите количество акций или фондов в портфеле, чтобы записать первую точку.', 20, H / 2);
       return;
     }
 
@@ -840,6 +729,7 @@ async function loadHistoryChart() {
     });
   } catch (e) { console.error(e); }
 }
+
 function exportBackup() {
   const data = JSON.stringify({ favorites: [...favs], portfolio: port }, null, 2);
   const blob = new Blob([data], { type: 'application/json' });
@@ -860,8 +750,10 @@ function importBackup(event) {
       port = parsed.portfolio || {};
       await save();
       updateSummary();
-      render(); 
-      updateBondSummary(); 
+      render();
+      updateEtfSummary();
+      renderEtf();
+      updateBondSummary();
       renderBonds();
       alert('Данные успешно восстановлены!');
     } catch (err) { alert('Неверный формат файла'); }
@@ -894,6 +786,7 @@ function updateSummary() {
   }
   if (xrayVisible) renderXray();
   if (dividends.length > 0) renderDivs();
+  if (xrayVisible) renderXray();
   updateGlobalCapital();
 }
 
@@ -911,6 +804,13 @@ function setSort(k, t) {
   else if (sort.k === k) sort.asc = !sort.asc;
   else sort = { k, t, asc: t === 'str' };
   render();
+}
+
+function setEtfSort(k, t) {
+  if (k === 'fav') etfSort = { k: null, t: null, asc: true };
+  else if (etfSort.k === k) etfSort.asc = !etfSort.asc;
+  else etfSort = { k, t, asc: t === 'str' };
+  renderEtf();
 }
 
 function setDivSort(k, t) {
@@ -980,52 +880,36 @@ function tileColor(chg) {
   if (!isFinite(chg) || Math.abs(chg) < 0.05) return '#64748b';
   const intensity = Math.min(Math.abs(chg) / 4.5, 1);
   if (chg > 0) {
-    const r = Math.round(92 - 78 * intensity);
-    const g = Math.round(184 - 104 * intensity);
-    const b = Math.round(112 - 64 * intensity);
+    const r = Math.round(92 - 78 * intensity), g = Math.round(184 - 104 * intensity), b = Math.round(112 - 64 * intensity);
     return `rgb(${r},${g},${b})`;
   } else {
-    const r = Math.round(224 - 104 * intensity);
-    const g = Math.round(96 - 78 * intensity);
-    const b = Math.round(96 - 78 * intensity);
+    const r = Math.round(224 - 104 * intensity), g = Math.round(96 - 78 * intensity), b = Math.round(96 - 78 * intensity);
     return `rgb(${r},${g},${b})`;
   }
 }
 
 function sliceTreemap(items, x, y, w, h, out) {
   if (!items.length || w <= 0 || h <= 0) return;
-  if (items.length === 1) {
-    out.push({ ...items[0], x, y, w, h });
-    return;
-  }
+  if (items.length === 1) { out.push({ ...items[0], x, y, w, h }); return; }
   const total = items.reduce((s, it) => s + it.weight, 0);
   if (total <= 0) return;
-
   let acc = 0, split = 1;
   for (let i = 0; i < items.length - 1; i++) {
-    acc += items[i].weight;
-    split = i + 1;
+    acc += items[i].weight; split = i + 1;
     if (acc >= total * 0.5) break;
   }
-  const ratio = acc / total;
-  const left = items.slice(0, split);
-  const right = items.slice(split);
-
+  const ratio = acc / total, left = items.slice(0, split), right = items.slice(split);
   if (w >= h) {
     const w1 = w * ratio;
-    sliceTreemap(left, x, y, w1, h, out);
-    sliceTreemap(right, x + w1, y, w - w1, h, out);
+    sliceTreemap(left, x, y, w1, h, out); sliceTreemap(right, x + w1, y, w - w1, h, out);
   } else {
     const h1 = h * ratio;
-    sliceTreemap(left, x, y, w, h1, out);
-    sliceTreemap(right, x, y + h1, w, h - h1, out);
+    sliceTreemap(left, x, y, w, h1, out); sliceTreemap(right, x, y + h1, w, h - h1, out);
   }
 }
 
 function getTradeVolumeRub(q) {
-  if (q.volume_rub !== undefined && isFinite(Number(q.volume_rub)) && Number(q.volume_rub) > 0) {
-    return Number(q.volume_rub);
-  }
+  if (q.volume_rub !== undefined && isFinite(Number(q.volume_rub)) && Number(q.volume_rub) > 0) return Number(q.volume_rub);
   const v = num(q.volume);
   return isFinite(v) && v > 0 ? v * 1_000_000 : 0;
 }
@@ -1044,18 +928,15 @@ function drawMarketMap() {
   ctx.scale(dpr, dpr);
   ctx.clearRect(0, 0, cssW, cssH);
 
-  let pool = quotes.filter(q => matchSector(q.ticker)).map(q => {
-    const volRub = getTradeVolumeRub(q);
-    return {
-      ticker: q.ticker,
-      name: q.name,
-      sector: tickerSector[q.ticker.toUpperCase()] || 'Прочие',
-      chgStr: q[mapPeriod] || '0%',
-      chg: num(q[mapPeriod]),
-      volStr: q.volume || '0',
-      weight: volRub
-    };
-  });
+  let pool = quotes.filter(q => matchSector(q.ticker)).map(q => ({
+    ticker: q.ticker,
+    name: q.name,
+    sector: tickerSector[q.ticker.toUpperCase()] || 'Прочие',
+    chgStr: q[mapPeriod] || '0%',
+    chg: num(q[mapPeriod]),
+    volStr: q.volume || '0',
+    weight: getTradeVolumeRub(q)
+  }));
 
   if (mapScope === 'mine') {
     pool = pool.filter(it => favs.has(it.ticker) || (port[it.ticker] && port[it.ticker].qty > 0));
@@ -1073,37 +954,26 @@ function drawMarketMap() {
     return;
   }
 
-  // Группируем бумаги по секторам
   const secGroupsMap = {};
   pool.forEach(item => {
-    if (!secGroupsMap[item.sector]) {
-      secGroupsMap[item.sector] = { sector: item.sector, weight: 0, items: [] };
-    }
+    if (!secGroupsMap[item.sector]) secGroupsMap[item.sector] = { sector: item.sector, weight: 0, items: [] };
     secGroupsMap[item.sector].weight += item.weight;
     secGroupsMap[item.sector].items.push(item);
   });
 
   const secGroups = Object.values(secGroupsMap).sort((a, b) => b.weight - a.weight);
-
-  // 1-й уровень: разбиваем всю карту на прямоугольники секторов
   const secRects = [];
   sliceTreemap(secGroups, 0, 0, cssW, cssH, secRects);
 
-  const HEADER_H = 18; // высота шапки сектора
-  const PAD = 2;       // отступ между секторами
-
+  const HEADER_H = 18, PAD = 2;
   secRects.forEach(sr => {
-    const sx = sr.x + PAD;
-    const sy = sr.y + PAD;
-    const sw = Math.max(0, sr.w - PAD * 2);
-    const sh = Math.max(0, sr.h - PAD * 2);
+    const sx = sr.x + PAD, sy = sr.y + PAD;
+    const sw = Math.max(0, sr.w - PAD * 2), sh = Math.max(0, sr.h - PAD * 2);
     if (sw <= 2 || sh <= 2) return;
 
-    // Фон рамки сектора
     ctx.fillStyle = '#0f172a';
     ctx.fillRect(sx, sy, sw, sh);
 
-    // Показываем заголовок сектора, если блок достаточно высокий
     const showHeader = sh > 36 && sw > 42;
     const innerY = showHeader ? sy + HEADER_H : sy;
     const innerH = showHeader ? sh - HEADER_H : sh;
@@ -1118,13 +988,12 @@ function drawMarketMap() {
       ctx.fillText(sr.sector.toUpperCase(), sx + 5, sy + HEADER_H / 2, sw - 8);
     }
 
-    // 2-й уровень: разбиваем область внутри сектора на отдельные акции
     const sortedItems = [...sr.items].sort((a, b) => b.weight - a.weight);
     const itemRects = [];
     sliceTreemap(sortedItems, sx, innerY, sw, innerH, itemRects);
 
     itemRects.forEach(r => {
-      mapRects.push(r); // сохраняем для кликов по тикерам
+      mapRects.push(r);
       ctx.fillStyle = tileColor(r.chg);
       ctx.fillRect(r.x, r.y, r.w, r.h);
       ctx.strokeStyle = '#0f172a';
@@ -1150,12 +1019,9 @@ function drawMarketMap() {
     });
   });
 }
-
-
 document.getElementById('marketMap').addEventListener('click', (e) => {
   const rect = e.target.getBoundingClientRect();
-  const cx = e.clientX - rect.left;
-  const cy = e.clientY - rect.top;
+  const cx = e.clientX - rect.left, cy = e.clientY - rect.top;
   const hit = mapRects.find(r => cx >= r.x && cx <= r.x + r.w && cy >= r.y && cy <= r.y + r.h);
   if (hit) {
     const sInput = document.getElementById('search');
@@ -1165,6 +1031,7 @@ document.getElementById('marketMap').addEventListener('click', (e) => {
 });
 
 window.addEventListener('resize', () => { if (currentTab === 'shares') drawMarketMap(); });
+
 function onEdit(t, field, raw, tr, cVal, cRub, cPct) {
   const v = parseFloat(raw.replace(',', '.'));
   if (!port[t]) port[t] = { qty: 0, avg: 0 };
@@ -1242,34 +1109,20 @@ function render() {
 
 function getTodayNum() {
   const now = new Date();
-  const y = String(now.getFullYear());
-  const m = String(now.getMonth() + 1).padStart(2, '0');
-  const d = String(now.getDate()).padStart(2, '0');
-  return parseInt(y + m + d, 10);
+  return parseInt(String(now.getFullYear()) + String(now.getMonth() + 1).padStart(2, '0') + String(now.getDate()).padStart(2, '0'), 10);
 }
-
 function renderDivs() {
   const s = document.getElementById('searchDivs').value.toLowerCase();
   const onlyMy = document.getElementById('onlyMyDivs').checked;
   const onlyFuture = document.getElementById('onlyFutureDivs') ? document.getElementById('onlyFutureDivs').checked : false;
   const todayNum = getTodayNum();
 
-  // Считаем общий дивидендный поток по всем предстоящим выплатам портфеля
-  let portGross = 0;
-  let portVal = 0;
-  quotes.forEach(q => {
-    const m = metrics(q);
-    if (m.has) portVal += m.val;
-  });
-
+  let portGross = 0, portVal = 0;
+  quotes.forEach(q => { const m = metrics(q); if (m.has) portVal += m.val; });
   dividends.forEach(d => {
-    const p = port[d.ticker];
-    const divVal = num(d.div_rub);
+    const p = port[d.ticker], divVal = num(d.div_rub);
     const dDate = dateVal(d.buy_before || d.reg_date);
-    const isUpcoming = dDate === 0 || dDate >= todayNum;
-    if (p && p.qty > 0 && divVal > 0 && isUpcoming) {
-      portGross += p.qty * divVal;
-    }
+    if (p && p.qty > 0 && divVal > 0 && (dDate === 0 || dDate >= todayNum)) portGross += p.qty * divVal;
   });
 
   const sumBox = document.getElementById('divSumBox');
@@ -1277,55 +1130,37 @@ function renderDivs() {
     if (portGross > 0) {
       sumBox.style.display = '';
       const net = portGross * 0.87;
-      const monthly = net / 12;
-      const yld = portVal > 0 ? (net / portVal) * 100 : 0;
       document.getElementById('divTotGross').innerText = money(portGross) + ' ₽';
       document.getElementById('divTotNet').innerText = '+' + money(net) + ' ₽';
-      document.getElementById('divTotMonth').innerText = money(monthly) + ' ₽ / мес';
-      document.getElementById('divTotYield').innerText = yld.toFixed(2) + '%';
-    } else {
-      sumBox.style.display = 'none';
-    }
+      document.getElementById('divTotMonth').innerText = money(net / 12) + ' ₽ / мес';
+      document.getElementById('divTotYield').innerText = (portVal > 0 ? (net / portVal) * 100 : 0).toFixed(2) + '%';
+    } else { sumBox.style.display = 'none'; }
   }
 
-  let list = dividends
-    .map(d => {
-      const p = port[d.ticker];
-      const divVal = num(d.div_rub);
-      const myNet = (p && p.qty > 0 && divVal > 0) ? (p.qty * divVal * 0.87) : -Infinity;
-      return { ...d, my_net: myNet };
-    })
-    .filter(d => {
-      const matchText = d.name.toLowerCase().includes(s) || d.ticker.toLowerCase().includes(s);
-      const isMine = favs.has(d.ticker) || (port[d.ticker] && port[d.ticker].qty > 0);
-      const dDate = dateVal(d.buy_before || d.reg_date);
-      const isUpcoming = dDate === 0 || dDate >= todayNum;
-      return matchText && (!onlyMy || isMine) && (!onlyFuture || isUpcoming);
-    });
+  let list = dividends.map(d => {
+    const p = port[d.ticker], divVal = num(d.div_rub);
+    return { ...d, my_net: (p && p.qty > 0 && divVal > 0) ? (p.qty * divVal * 0.87) : -Infinity };
+  }).filter(d => {
+    const matchText = d.name.toLowerCase().includes(s) || d.ticker.toLowerCase().includes(s);
+    const isMine = favs.has(d.ticker) || (port[d.ticker] && port[d.ticker].qty > 0);
+    const dDate = dateVal(d.buy_before || d.reg_date);
+    return matchText && (!onlyMy || isMine) && (!onlyFuture || dDate === 0 || dDate >= todayNum);
+  });
 
   list = sortArray(list, divSort);
-
   const tbody = document.getElementById('divsBody');
   tbody.innerHTML = '';
   list.forEach(d => {
     const tr = document.createElement('tr');
     if (port[d.ticker] && port[d.ticker].qty > 0) tr.classList.add('has-pos');
     else if (favs.has(d.ticker)) tr.classList.add('fav-row');
-
     const hasMyDiv = isFinite(d.my_net) && d.my_net > 0;
-    const cells = [
-      { v: d.name, bold: true },
-      { v: d.ticker },
-      { v: d.period },
-      { v: d.div_rub, bold: true },
+    [
+      { v: d.name, bold: true }, { v: d.ticker }, { v: d.period }, { v: d.div_rub, bold: true },
       { v: d.div_yield, cls: num(d.div_yield) >= 10 ? 'pos' : '' },
       { v: hasMyDiv ? ('+' + money(d.my_net) + ' ₽') : '—', cls: hasMyDiv ? 'pos' : '' },
-      { v: d.buy_before, bold: true },
-      { v: d.reg_date },
-      { v: d.pay_date },
-      { v: d.price }
-    ];
-    cells.forEach(c => {
+      { v: d.buy_before, bold: true }, { v: d.reg_date }, { v: d.pay_date }, { v: d.price }
+    ].forEach(c => {
       const td = document.createElement('td');
       td.innerText = c.v || '—';
       if (c.bold) td.style.fontWeight = 'bold';
@@ -1336,66 +1171,33 @@ function renderDivs() {
   });
 }
 
-function bondKey(name) {
-  return 'BOND:' + name.trim();
-}
+function bondKey(name) { return 'BOND:' + name.trim(); }
 
 function bondMetrics(b) {
-  const key = bondKey(b.name);
-  const p = port[key];
-  const prPct = num(b.price);
-  if (!p || !p.qty || p.qty <= 0 || prPct <= 0) {
-    return { qty: 0, avg: 0, val: 0, inv: 0, rub: 0, pct: 0, yearCoup: 0, has: false };
-  }
-  const nom = 1000;
-  const nkdVal = isFinite(num(b.nkd)) && num(b.nkd) > 0 ? num(b.nkd) : 0;
-  const curUnit = (prPct / 100) * nom + nkdVal;
-  const val = p.qty * curUnit;
-
-  const avgPct = p.avg || 0;
-  const inv = avgPct > 0 ? p.qty * ((avgPct / 100) * nom) : 0;
-  const rub = avgPct > 0 ? (val - inv) : 0;
-  const pct = avgPct > 0 ? ((prPct - avgPct) / avgPct) * 100 : 0;
-
+  const p = port[bondKey(b.name)], prPct = num(b.price);
+  if (!p || !p.qty || p.qty <= 0 || prPct <= 0) return { qty: 0, avg: 0, val: 0, inv: 0, rub: 0, pct: 0, yearCoup: 0, has: false };
+  const nom = 1000, nkdVal = isFinite(num(b.nkd)) && num(b.nkd) > 0 ? num(b.nkd) : 0;
+  const val = p.qty * ((prPct / 100) * nom + nkdVal);
+  const avgPct = p.avg || 0, inv = avgPct > 0 ? p.qty * ((avgPct / 100) * nom) : 0;
   const coupRub = isFinite(num(b.coupon_rub)) && num(b.coupon_rub) > 0 ? num(b.coupon_rub) : 0;
   const freqVal = isFinite(num(b.freq)) && num(b.freq) > 0 ? num(b.freq) : 2;
-  const yearCoup = p.qty * coupRub * freqVal * 0.87;
-
-  return { qty: p.qty, avg: avgPct, val, inv, rub, pct, yearCoup, has: true };
+  return { qty: p.qty, avg: avgPct, val, inv, rub: avgPct > 0 ? (val - inv) : 0, pct: avgPct > 0 ? ((prPct - avgPct) / avgPct) * 100 : 0, yearCoup: p.qty * coupRub * freqVal * 0.87, has: true };
 }
 
 function updateBondSummary() {
-  const allBonds = [...(bondsData.ofz || new Array()), ...(bondsData.corp || new Array())];
+  const allBonds = [...(bondsData.ofz || []), ...(bondsData.corp || [])];
   let inv = 0, cur = 0, coup = 0, cnt = 0;
-
-  allBonds.forEach(b => {
-    const m = bondMetrics(b);
-    if (m.has) {
-      cnt++;
-      cur += m.val;
-      coup += m.yearCoup;
-      if (m.avg > 0) inv += m.inv;
-    }
-  });
-
+  allBonds.forEach(b => { const m = bondMetrics(b); if (m.has) { cnt++; cur += m.val; coup += m.yearCoup; if (m.avg > 0) inv += m.inv; } });
   const cntEl = document.getElementById('bPortCnt');
   if (cntEl) cntEl.innerText = cnt;
-
   const box = document.getElementById('bondSumBox');
   if (!box) return;
-  if (cnt === 0) {
-    box.style.display = 'none';
-    updateGlobalCapital();
-    return;
-  }
+  if (cnt === 0) { box.style.display = 'none'; updateGlobalCapital(); return; }
   box.style.display = '';
   document.getElementById('bTotInv').innerText = money(inv) + ' ₽';
   document.getElementById('bTotCur').innerText = money(cur) + ' ₽';
   document.getElementById('bTotCoup').innerText = '+' + money(coup) + ' ₽';
-
-  const rub = inv > 0 ? (cur - inv) : 0;
-  const pct = inv > 0 ? (rub / inv) * 100 : 0;
-  const sign = rub > 0 ? '+' : '';
+  const rub = inv > 0 ? (cur - inv) : 0, pct = inv > 0 ? (rub / inv) * 100 : 0, sign = rub > 0 ? '+' : '';
   const pnlEl = document.getElementById('bTotPnl');
   pnlEl.className = 'stat-val ' + (rub > 0 ? 'pos' : (rub < 0 ? 'neg' : ''));
   pnlEl.innerText = inv > 0 ? `${sign}${money(rub)} ₽ (${sign}${pct.toFixed(2)}%)` : '—';
@@ -1403,16 +1205,12 @@ function updateBondSummary() {
 }
 
 function onBondEdit(bName, field, raw, tr, cVal, cCoup) {
-  const key = bondKey(bName);
-  const v = parseFloat(raw.replace(',', '.'));
+  const key = bondKey(bName), v = parseFloat(raw.replace(',', '.'));
   if (!port[key]) port[key] = { qty: 0, avg: 0 };
   port[key][field] = isNaN(v) || v < 0 ? 0 : v;
   if (port[key].qty === 0 && port[key].avg === 0) delete port[key];
-  save();
-  updateBondSummary();
-
-  const allBonds = [...(bondsData.ofz || new Array()), ...(bondsData.corp || new Array())];
-  const b = allBonds.find(x => x.name === bName);
+  save(); updateBondSummary();
+  const b = [...(bondsData.ofz || []), ...(bondsData.corp || [])].find(x => x.name === bName);
   if (!b) return;
   const m = bondMetrics(b);
   tr.classList.toggle('has-pos', m.has);
@@ -1425,15 +1223,9 @@ function renderBonds() {
   if (document.activeElement && document.activeElement.classList.contains('b-in')) return;
   const s = document.getElementById('searchBonds').value.toLowerCase();
   const onlyMy = document.getElementById('onlyMyBonds') ? document.getElementById('onlyMyBonds').checked : false;
-  const raw = bondsData[currentBondType] || new Array();
-
-  let list = raw
-    .map(b => ({ ...b, ...bondMetrics(b) }))
-    .filter(b => {
-      const matchText = b.name.toLowerCase().includes(s) || (b.rating && b.rating.toLowerCase().includes(s));
-      return matchText && (!onlyMy || b.has);
-    });
-
+  let list = (bondsData[currentBondType] || []).map(b => ({ ...b, ...bondMetrics(b) })).filter(b =>
+    (b.name.toLowerCase().includes(s) || (b.rating && b.rating.toLowerCase().includes(s))) && (!onlyMy || b.has)
+  );
   list = sortArray(list, bondSort);
   updateBondSummary();
 
@@ -1442,54 +1234,124 @@ function renderBonds() {
   list.forEach(b => {
     const tr = document.createElement('tr');
     if (b.has) tr.classList.add('has-pos');
-
-    const tdName = document.createElement('td');
-    tdName.style.fontWeight = 'bold';
-    tdName.innerText = b.name;
-    tdName.title = b.name;
-
-    const tdRat = document.createElement('td');
-    tdRat.innerHTML = b.rating ? `<span class="badge">${b.rating}</span>` : '—';
-
-    const tdYtm = document.createElement('td');
-    tdYtm.innerText = b.ytm || '—';
-    if (b.ytm && b.ytm !== '-') tdYtm.className = 'pos';
-
-    const tdPrice = document.createElement('td');
-    tdPrice.innerText = b.price || '—';
-
-    const tdVal = document.createElement('td');
-    tdVal.style.fontWeight = b.has ? 'bold' : 'normal';
-    tdVal.innerText = b.has ? money(b.val) + ' ₽' : '—';
-
-    const tdYearCoup = document.createElement('td');
-    tdYearCoup.className = b.has && b.yearCoup > 0 ? 'pos' : '';
-    tdYearCoup.innerText = b.has && b.yearCoup > 0 ? '+' + money(b.yearCoup) + ' ₽' : '—';
+    const tdName = document.createElement('td'); tdName.style.fontWeight = 'bold'; tdName.innerText = b.name; tdName.title = b.name;
+    const tdRat = document.createElement('td'); tdRat.innerHTML = b.rating ? `<span class="badge">${b.rating}</span>` : '—';
+    const tdYtm = document.createElement('td'); tdYtm.innerText = b.ytm || '—'; if (b.ytm && b.ytm !== '-') tdYtm.className = 'pos';
+    const tdPrice = document.createElement('td'); tdPrice.innerText = b.price || '—';
+    const tdVal = document.createElement('td'); tdVal.style.fontWeight = b.has ? 'bold' : 'normal'; tdVal.innerText = b.has ? money(b.val) + ' ₽' : '—';
+    const tdYearCoup = document.createElement('td'); tdYearCoup.className = b.has && b.yearCoup > 0 ? 'pos' : ''; tdYearCoup.innerText = b.has && b.yearCoup > 0 ? '+' + money(b.yearCoup) + ' ₽' : '—';
 
     const pData = port[bondKey(b.name)] || {};
-    const tdQty = document.createElement('td');
-    const inQty = document.createElement('input');
-    inQty.type = 'number'; inQty.inputMode = 'numeric'; inQty.step = '1'; inQty.min = '0';
-    inQty.className = 'p-in b-in'; inQty.placeholder = '0';
-    inQty.value = pData.qty || '';
+    const tdQty = document.createElement('td'), inQty = document.createElement('input');
+    inQty.type = 'number'; inQty.inputMode = 'numeric'; inQty.step = '1'; inQty.min = '0'; inQty.className = 'p-in b-in'; inQty.placeholder = '0'; inQty.value = pData.qty || '';
     inQty.oninput = e => onBondEdit(b.name, 'qty', e.target.value, tr, tdVal, tdYearCoup);
     tdQty.appendChild(inQty);
 
-    const tdAvg = document.createElement('td');
-    const inAvg = document.createElement('input');
-    inAvg.type = 'number'; inAvg.inputMode = 'decimal'; inAvg.step = '0.01'; inAvg.min = '0';
-    inAvg.className = 'p-in b-in'; inAvg.placeholder = '100.0';
-    inAvg.value = pData.avg || '';
+    const tdAvg = document.createElement('td'), inAvg = document.createElement('input');
+    inAvg.type = 'number'; inAvg.inputMode = 'decimal'; inAvg.step = '0.01'; inAvg.min = '0'; inAvg.className = 'p-in b-in'; inAvg.placeholder = '100.0'; inAvg.value = pData.avg || '';
     inAvg.oninput = e => onBondEdit(b.name, 'avg', e.target.value, tr, tdVal, tdYearCoup);
     tdAvg.appendChild(inAvg);
 
-    const tailVals = [b.coupon_rub, b.freq, b.nkd, b.maturity, b.duration, b.coupon_date, b.volume];
     [tdName, tdRat, tdYtm, tdPrice, tdQty, tdAvg, tdVal, tdYearCoup].forEach(c => tr.appendChild(c));
-    tailVals.forEach(v => {
-      const td = document.createElement('td');
-      td.innerText = v || '—';
-      tr.appendChild(td);
+    [b.coupon_rub, b.freq, b.nkd, b.maturity, b.duration, b.coupon_date, b.volume].forEach(v => {
+      const td = document.createElement('td'); td.innerText = v || '—'; tr.appendChild(td);
     });
+    tbody.appendChild(tr);
+  });
+}
+
+function updateEtfSummary() {
+  let inv = 0, cur = 0, any = false;
+  etfs.forEach(e => { const m = metrics(e); if (m.has) { any = true; cur += m.val; if (m.avg > 0) inv += m.inv; } });
+  const box = document.getElementById('etfSumBox');
+  if (box) {
+    if (!any) { box.style.display = 'none'; }
+    else {
+      box.style.display = '';
+      document.getElementById('eTotInv').innerText = money(inv) + ' ₽';
+      document.getElementById('eTotCur').innerText = money(cur) + ' ₽';
+      const rub = inv > 0 ? cur - inv : 0, pct = inv > 0 ? (rub / inv) * 100 : 0;
+      const s = rub > 0 ? '+' : '', c = rub > 0 ? 'pos' : (rub < 0 ? 'neg' : '');
+      const rEl = document.getElementById('eTotRub'), pEl = document.getElementById('eTotPct');
+      rEl.className = 'stat-val ' + c; pEl.className = 'stat-val ' + c;
+      rEl.innerText = s + money(rub) + ' ₽'; pEl.innerText = s + pct.toFixed(2) + '%';
+    }
+  }
+  updateGlobalCapital();
+}
+
+function onEtfEdit(t, field, raw, tr, cVal, cRub, cPct) {
+  const v = parseFloat(raw.replace(',', '.'));
+  if (!port[t]) port[t] = { qty: 0, avg: 0 };
+  port[t][field] = isNaN(v) || v < 0 ? 0 : v;
+  if (port[t].qty === 0 && port[t].avg === 0) delete port[t];
+  save(); updateEtfSummary();
+  const item = etfs.find(x => x.ticker === t);
+  if (!item) return;
+  const m = metrics(item);
+  tr.classList.toggle('has-pos', m.has);
+  cVal.innerText = m.has ? money(m.val) : '—';
+  cRub.className = cPct.className = m.rub > 0 ? 'pos' : (m.rub < 0 ? 'neg' : '');
+  const s = m.rub > 0 ? '+' : '';
+  cRub.innerText = (m.has && m.avg > 0) ? s + money(m.rub) : '—';
+  cPct.innerText = (m.has && m.avg > 0) ? s + m.pct.toFixed(2) + '%' : '—';
+}
+
+function renderEtf() {
+  if (document.activeElement && document.activeElement.classList.contains('e-in')) return;
+  const s = (document.getElementById('searchEtf')?.value || '').toLowerCase();
+  const oFav = document.getElementById('onlyFavEtf')?.checked || false;
+  const oPort = document.getElementById('onlyPortEtf')?.checked || false;
+
+  let list = etfs.map(e => ({ ...e, ...metrics(e) })).filter(e =>
+    (e.name.toLowerCase().includes(s) || e.ticker.toLowerCase().includes(s)) && (!oFav || favs.has(e.ticker)) && (!oPort || e.has)
+  );
+  const sorted = [...sortArray(list.filter(e => favs.has(e.ticker)), etfSort), ...sortArray(list.filter(e => !favs.has(e.ticker)), etfSort)];
+
+  const tbody = document.getElementById('etfBody');
+  if (!tbody) return;
+  tbody.innerHTML = '';
+
+  sorted.forEach(item => {
+    const tr = document.createElement('tr');
+    const isFav = favs.has(item.ticker);
+    if (isFav) tr.classList.add('fav-row');
+    if (item.has) tr.classList.add('has-pos');
+
+    const tdStar = document.createElement('td');
+    const sp = document.createElement('span');
+    sp.className = 'star' + (isFav ? ' active' : '');
+    sp.innerText = isFav ? '★' : '☆';
+    sp.onclick = () => { favs.has(item.ticker) ? favs.delete(item.ticker) : favs.add(item.ticker); save(); renderEtf(); };
+    tdStar.appendChild(sp);
+
+    const tdName = document.createElement('td'); tdName.style.fontWeight = 'bold'; tdName.innerText = item.name; tdName.title = item.name;
+    const tdTick = document.createElement('td'); tdTick.innerText = item.ticker;
+    const tdPrice = document.createElement('td'); tdPrice.innerText = item.price;
+    const tdChg = document.createElement('td'); tdChg.innerText = item.change_day || '0.00%';
+    if (String(item.change_day).includes('+')) tdChg.className = 'pos';
+    if (String(item.change_day).includes('-')) tdChg.className = 'neg';
+
+    const tdVal = document.createElement('td'); tdVal.innerText = item.has ? money(item.val) : '—';
+    const tdRub = document.createElement('td'), tdPct = document.createElement('td');
+    const sign = item.rub > 0 ? '+' : '', cls = item.rub > 0 ? 'pos' : (item.rub < 0 ? 'neg' : '');
+    tdRub.className = tdPct.className = cls;
+    tdRub.innerText = (item.has && item.avg > 0) ? sign + money(item.rub) : '—';
+    tdPct.innerText = (item.has && item.avg > 0) ? sign + item.pct.toFixed(2) + '%' : '—';
+
+    const pData = port[item.ticker] || {};
+    const tdQty = document.createElement('td'), inQty = document.createElement('input');
+    inQty.type = 'number'; inQty.inputMode = 'numeric'; inQty.step = '1'; inQty.min = '0'; inQty.className = 'p-in e-in'; inQty.placeholder = '0'; inQty.value = pData.qty || '';
+    inQty.oninput = e => onEtfEdit(item.ticker, 'qty', e.target.value, tr, tdVal, tdRub, tdPct);
+    tdQty.appendChild(inQty);
+
+    const tdAvg = document.createElement('td'), inAvg = document.createElement('input');
+    inAvg.type = 'number'; inAvg.inputMode = 'decimal'; inAvg.step = '0.0001'; inAvg.min = '0'; inAvg.className = 'p-in e-in'; inAvg.placeholder = '0.00'; inAvg.value = pData.avg || '';
+    inAvg.oninput = e => onEtfEdit(item.ticker, 'avg', e.target.value, tr, tdVal, tdRub, tdPct);
+    tdAvg.appendChild(inAvg);
+
+    const tdVol = document.createElement('td'); tdVol.innerText = item.volume || '0';
+    [tdStar, tdName, tdTick, tdPrice, tdChg, tdQty, tdAvg, tdVal, tdRub, tdPct, tdVol].forEach(c => tr.appendChild(c));
     tbody.appendChild(tr);
   });
 }
@@ -1511,6 +1373,10 @@ async function loadMacro() {
   try {
     const res = await fetch('/api/macro');
     const data = await res.json();
+    if (!data.imoex || data.imoex.val === '—') {
+      setTimeout(loadMacro, 2000);
+      return;
+    }
     const apply = (prefix, obj) => {
       if (!obj) return;
       document.getElementById(prefix + '-val').innerText = obj.val || '—';
@@ -1522,58 +1388,170 @@ async function loadMacro() {
     apply('m-usd', data.usdrub);
     apply('m-brent', data.brent);
     apply('m-gold', data.gold);
-  } catch (e) { console.error(e); }
+  } catch (e) { setTimeout(loadMacro, 2000); }
 }
 
 async function loadQuotes() {
   try {
     const res = await fetch('/api/quotes');
     const json = await res.json();
-    quotes = json.data;
+    quotes = json.data || [];
+    if (quotes.length === 0) {
+      document.getElementById('status').innerText = 'Загрузка котировок с биржи...';
+      setTimeout(loadQuotes, 2000);
+      return;
+    }
     document.getElementById('status').innerText = 'Обновлено: ' + json.updated_at + ' | Акций: ' + quotes.length;
     updateSummary(); render();
     drawMarketMap();
     renderMovers();
     if (chartVisible) loadHistoryChart();
   } catch (e) {
-    document.getElementById('status').innerText = 'Ошибка связи с сервером...';
+    document.getElementById('status').innerText = 'Подключение к серверу...';
+    setTimeout(loadQuotes, 2000);
   }
+}
+
+async function loadEtfs() {
+  try {
+    const res = await fetch('/api/etf');
+    const json = await res.json();
+    etfs = json.data || [];
+    if (etfs.length === 0) {
+      setTimeout(loadEtfs, 2000);
+      return;
+    }
+    updateCounters();
+    updateEtfSummary();
+    renderEtf();
+  } catch (e) { setTimeout(loadEtfs, 2000); }
 }
 
 async function loadDividends() {
   try {
     const res = await fetch('/api/dividends');
     const json = await res.json();
-    dividends = json.data || new Array();
+    dividends = json.data || [];
+    if (dividends.length === 0) {
+      setTimeout(loadDividends, 3000);
+      return;
+    }
     renderDivs();
     updateGlobalCapital();
-  } catch (e) { console.error(e); }
+  } catch (e) { setTimeout(loadDividends, 3000); }
 }
 
 async function loadBonds() {
   try {
     const res = await fetch('/api/bonds');
     const json = await res.json();
-    bondsData.ofz = json.ofz || new Array();
-    bondsData.corp = json.corp || new Array();
+    bondsData.ofz = json.ofz || [];
+    bondsData.corp = json.corp || [];
+    if (bondsData.ofz.length === 0 && bondsData.corp.length === 0) {
+      setTimeout(loadBonds, 3000);
+      return;
+    }
     document.getElementById('ofzCnt').innerText = bondsData.ofz.length;
     document.getElementById('corpCnt').innerText = bondsData.corp.length;
     renderBonds();
     updateGlobalCapital();
-  } catch (e) { console.error(e); }
+  } catch (e) { setTimeout(loadBonds, 3000); }
 }
 
 async function loadNews() {
   try {
     const res = await fetch('/api/news');
     const json = await res.json();
-    newsItems = json.data || new Array();
+    newsItems = json.data || [];
+    if (newsItems.length === 0) {
+      setTimeout(loadNews, 3000);
+      return;
+    }
     renderNews();
-  } catch (e) { console.error(e); }
+  } catch (e) { setTimeout(loadNews, 3000); }
 }
 
-let moversCollapsed = false;
-let moversMinVol = 10;
+async function loadQuotes() {
+  try {
+    const res = await fetch('/api/quotes');
+    const json = await res.json();
+    quotes = json.data || [];
+    if (quotes.length === 0) {
+      document.getElementById('status').innerText = 'Загрузка котировок с биржи...';
+      setTimeout(loadQuotes, 2000);
+      return;
+    }
+    document.getElementById('status').innerText = 'Обновлено: ' + json.updated_at + ' | Акций: ' + quotes.length;
+    updateSummary(); render();
+    drawMarketMap();
+    renderMovers();
+    if (chartVisible) loadHistoryChart();
+  } catch (e) {
+    document.getElementById('status').innerText = 'Подключение к серверу...';
+    setTimeout(loadQuotes, 2000);
+  }
+}
+
+async function loadEtfs() {
+  try {
+    const res = await fetch('/api/etf');
+    const json = await res.json();
+    etfs = json.data || [];
+    if (etfs.length === 0) {
+      setTimeout(loadEtfs, 2000);
+      return;
+    }
+    updateCounters();
+    updateEtfSummary();
+    renderEtf();
+  } catch (e) { setTimeout(loadEtfs, 2000); }
+}
+
+async function loadDividends() {
+  try {
+    const res = await fetch('/api/dividends');
+    const json = await res.json();
+    dividends = json.data || [];
+    if (dividends.length === 0) {
+      setTimeout(loadDividends, 3000);
+      return;
+    }
+    renderDivs();
+    updateGlobalCapital();
+  } catch (e) { setTimeout(loadDividends, 3000); }
+}
+
+async function loadBonds() {
+  try {
+    const res = await fetch('/api/bonds');
+    const json = await res.json();
+    bondsData.ofz = json.ofz || [];
+    bondsData.corp = json.corp || [];
+    if (bondsData.ofz.length === 0 && bondsData.corp.length === 0) {
+      setTimeout(loadBonds, 3000);
+      return;
+    }
+    document.getElementById('ofzCnt').innerText = bondsData.ofz.length;
+    document.getElementById('corpCnt').innerText = bondsData.corp.length;
+    renderBonds();
+    updateGlobalCapital();
+  } catch (e) { setTimeout(loadBonds, 3000); }
+}
+
+async function loadNews() {
+  try {
+    const res = await fetch('/api/news');
+    const json = await res.json();
+    newsItems = json.data || [];
+    if (newsItems.length === 0) {
+      setTimeout(loadNews, 3000);
+      return;
+    }
+    renderNews();
+  } catch (e) { setTimeout(loadNews, 3000); }
+}
+
+let moversCollapsed = false, moversMinVol = 10;
 
 function setMoversMinVol(val, btn) {
   moversMinVol = val;
@@ -1595,20 +1573,17 @@ function filterByTicker(ticker) {
 }
 
 function renderMovers() {
-  const gBox = document.getElementById('topGainers');
-  const lBox = document.getElementById('topLosers');
+  const gBox = document.getElementById('topGainers'), lBox = document.getElementById('topLosers');
   if (!gBox || !lBox) return;
 
-  const valid = quotes
-    .filter(q => {
-      if (!matchSector(q.ticker) || !isFinite(num(q.change_day))) return false;
-      if (moversMinVol > 0) {
-        const vol = num(q.volume);
-        if (!isFinite(vol) || vol < moversMinVol) return false;
-      }
-      return true;
-    })
-    .map(q => ({ ...q, chgNum: num(q.change_day) }));
+  const valid = quotes.filter(q => {
+    if (!matchSector(q.ticker) || !isFinite(num(q.change_day))) return false;
+    if (moversMinVol > 0) {
+      const vol = num(q.volume);
+      if (!isFinite(vol) || vol < moversMinVol) return false;
+    }
+    return true;
+  }).map(q => ({ ...q, chgNum: num(q.change_day) }));
 
   const gainers = valid.filter(q => q.chgNum > 0).sort((a, b) => b.chgNum - a.chgNum).slice(0, 10);
   const losers = valid.filter(q => q.chgNum < 0).sort((a, b) => a.chgNum - b.chgNum).slice(0, 10);
@@ -1627,9 +1602,7 @@ function renderMovers() {
   lBox.innerHTML = buildRows(losers, 'neg');
 }
 
-let xrayVisible = false;
-let rebCash = 30000;
-let rebMode = 'equal_stock';
+let xrayVisible = false, rebCash = 30000, rebMode = 'equal_stock';
 
 function toggleXray() {
   xrayVisible = !xrayVisible;
@@ -1643,34 +1616,49 @@ function onRebCashChange(val) {
   renderXray();
 }
 
-function setRebMode(mode) {
-  rebMode = mode;
-  renderXray();
+function setRebMode(mode) { rebMode = mode; renderXray(); }
+
+function getEtfCategory(e) {
+  const t = (e.ticker || '').toUpperCase();
+  const n = (e.name || '').toLowerCase();
+  const moneyTickers = new Set(['LQDT', 'SBMM', 'TMON', 'AKMM', 'BCSD', 'FMMM', 'PSMM', 'AMNR', 'OLIQ', 'SILA', 'MONY', 'CASH', 'FINC', 'GOOD', 'TSAV', 'SCLI']);
+  const goldTickers = new Set(['TGLD', 'AKGD', 'SBGD', 'GOLD', 'OGLD', 'BCSG', 'AMGL', 'PSGM', 'AKPP']);
+  const fxTickers = new Set(['AKGP', 'SBCN', 'SBBY', 'TCNY', 'TLCB', 'CNYM', 'AMNY', 'AKMC', 'SBCB', 'AMVD', 'YUAN', 'AMVY', 'BCSE', 'RSHU', 'TBEU', 'RUFO', 'PRIE', 'TUSD', 'TEUR']);
+
+  if (moneyTickers.has(t) || n.includes('денежн') || n.includes('ликвидн') || n.includes('накопительн')) return 'Денежный рынок (БПИФ)';
+  if (goldTickers.has(t) || n.includes('золот') || n.includes('платина')) return 'Золото / Металлы (БПИФ)';
+  if (fxTickers.has(t) || n.includes('юан') || n.includes('доллар') || n.includes('валют')) return 'Валютные фонды (БПИФ)';
+  if (n.includes('облигац') || n.includes('офз') || n.includes('флоатер') || n.includes('купон')) return 'Облигации (БПИФ)';
+  return 'Фонды акций (БПИФ)';
 }
 
 function renderXray() {
   const box = document.getElementById('xrayContent');
   if (!box || !xrayVisible) return;
 
-  const positions = quotes
-    .map(q => ({ ...q, ...metrics(q), priceNum: num(q.price), sector: tickerSector[q.ticker.toUpperCase()] || 'Прочие' }))
+  const sharePos = quotes
+    .map(q => ({ ...q, ...metrics(q), priceNum: num(q.price), sector: tickerSector[q.ticker.toUpperCase()] || 'Прочие', isEtf: false }))
     .filter(p => p.has && p.priceNum > 0);
 
+  const etfPos = etfs
+    .map(e => ({ ...e, ...metrics(e), priceNum: num(e.price), sector: getEtfCategory(e), isEtf: true }))
+    .filter(p => p.has && p.priceNum > 0);
+
+  const positions = [...sharePos, ...etfPos];
+
   if (!positions.length) {
-    box.innerHTML = '<div style="font-size:13px; color:#888; margin-top:10px;">Добавьте хотя бы одну акцию в портфель (укажите кол-во в таблице ниже), чтобы запустить рентген.</div>';
+    box.innerHTML = '<div style="font-size:13px; color:#888; margin-top:10px;">Добавьте хотя бы одну акцию или фонд в портфель (укажите кол-во в таблице), чтобы запустить рентген.</div>';
     return;
   }
 
   const totalVal = positions.reduce((s, p) => s + p.val, 0);
-
-  // 1. Секторальный анализ
   const secMap = {};
   positions.forEach(p => { secMap[p.sector] = (secMap[p.sector] || 0) + p.val; });
   const secList = Object.entries(secMap)
     .map(([name, val]) => ({ name, val, pct: (val / totalVal) * 100 }))
     .sort((a, b) => b.pct - a.pct);
 
-  const palette = ['#3b82f6', '#10b981', '#f59e0b', '#8b5cf6', '#ef4444', '#06b6d4', '#ec4899', '#64748b'];
+  const palette = ['#3b82f6', '#10b981', '#f59e0b', '#8b5cf6', '#ef4444', '#06b6d4', '#ec4899', '#14b8a6', '#64748b'];
   const barHtml = secList.map((s, i) =>
     `<div style="width:${s.pct.toFixed(2)}%; background:${palette[i % palette.length]};" title="${s.name}: ${s.pct.toFixed(1)}%"></div>`
   ).join('');
@@ -1682,20 +1670,22 @@ function renderXray() {
   const topSec = secList[0];
   const topPos = [...positions].sort((a, b) => b.val - a.val)[0];
   const topPosPct = (topPos.val / totalVal) * 100;
-  let warnings = new Array();
-  if (topSec && topSec.pct > 35) warnings.push(`Сектор «${topSec.name}» занимает ${topSec.pct.toFixed(1)}% портфеля (высокая отраслевая концентрация).`);
-  if (topPosPct > 25) warnings.push(`Бумага ${topPos.name} (${topPos.ticker}) занимает ${topPosPct.toFixed(1)}% капитала.`);
+  let warnings = [];
+  if (topSec && topSec.pct > 35 && !topSec.name.includes('Денежный рынок')) {
+    warnings.push(`Категория «${topSec.name}» занимает ${topSec.pct.toFixed(1)}% портфеля.`);
+  }
+  if (topPosPct > 25 && !topPos.sector.includes('Денежный рынок')) {
+    warnings.push(`Бумага ${topPos.name} (${topPos.ticker}) занимает ${topPosPct.toFixed(1)}% капитала.`);
+  }
 
   const alertHtml = warnings.length
     ? `<div class="xray-alert">⚠️ <b>Зоны риска:</b> ${warnings.join(' ')}</div>`
-    : `<div class="xray-ok">✅ Отличная диверсификация: ни один сектор не превышает 35%, а ни одна бумага — 25%.</div>`;
+    : `<div class="xray-ok">✅ Отличная диверсификация: перекосов по секторам и отдельным бумагам нет.</div>`;
 
-  // 2. Прогноз дивидендов по портфелю
   let divGross = 0;
-  const divDetails = new Array();
-  positions.forEach(p => {
-    const matched = dividends.filter(d => d.ticker === p.ticker && num(d.div_rub) > 0);
-    matched.forEach(d => {
+  const divDetails = [];
+  sharePos.forEach(p => {
+    dividends.filter(d => d.ticker === p.ticker && num(d.div_rub) > 0).forEach(d => {
       const sum = p.qty * num(d.div_rub);
       divGross += sum;
       divDetails.push({ ticker: p.ticker, name: p.name, date: d.buy_before || d.reg_date || '—', sum });
@@ -1711,32 +1701,63 @@ function renderXray() {
           <span class="pos">+${money(d.sum * 0.87)} ₽</span>
         </div>`
       ).join('')
-    : '<div style="font-size:12px; color:#888;">В текущем календаре пока нет объявленных выплат по вашим бумагам.</div>';
+    : '<div style="font-size:12px; color:#888;">В текущем календаре пока нет объявленных дивидендов по вашим акциям.</div>';
 
-  // 3. Умный ребалансировщик докупки (жадный алгоритм без продажи)
-  const sim = positions.map(p => ({ ...p, addQty: 0, simVal: p.val }));
+  // Подготовка кандидатов для ребалансировки
+  let sim = positions.map(p => ({ ...p, addQty: 0, simVal: p.val, isNew: false }));
+
+  if (rebMode === 'diversify') {
+    const ownedSectors = new Set(positions.map(p => p.sector));
+    const ownedTickers = new Set(positions.map(p => p.ticker));
+    const bestByCat = {};
+
+    // Собираем самых ликвидных кандидатов из отсутствующих секторов акций
+    quotes.forEach(q => {
+      const pr = num(q.price);
+      const sec = tickerSector[q.ticker.toUpperCase()];
+      const vol = getTradeVolumeRub(q);
+      if (!sec || ownedSectors.has(sec) || ownedTickers.has(q.ticker) || pr <= 0 || pr > rebCash || vol <= 0) return;
+      if (!bestByCat[sec] || vol > bestByCat[sec].vol) {
+        bestByCat[sec] = { ...q, priceNum: pr, sector: sec, val: 0, simVal: 0, addQty: 0, isNew: true, vol };
+      }
+    });
+
+    // Собираем самых ликвидных кандидатов из отсутствующих классов фондов (золото, денежный рынок, облигации)
+    etfs.forEach(e => {
+      const pr = num(e.price);
+      const cat = getEtfCategory(e);
+      const vol = getTradeVolumeRub(e);
+      if (ownedSectors.has(cat) || ownedTickers.has(e.ticker) || pr <= 0 || pr > rebCash || vol <= 0) return;
+      if (!bestByCat[cat] || vol > bestByCat[cat].vol) {
+        bestByCat[cat] = { ...e, priceNum: pr, sector: cat, val: 0, simVal: 0, addQty: 0, isNew: true, vol };
+      }
+    });
+
+    const newCandidates = Object.values(bestByCat).sort((a, b) => b.vol - a.vol).slice(0, 6);
+    if (newCandidates.length > 0) {
+      sim = [...sim, ...newCandidates];
+    }
+  }
+
   let leftCash = rebCash;
-  const minPrice = Math.min(...sim.map(s => s.priceNum));
+  const activePool = rebMode === 'diversify' && sim.some(x => x.isNew) ? sim.filter(x => x.isNew) : sim;
+  const minPrice = activePool.length ? Math.min(...activePool.map(s => s.priceNum)) : Infinity;
 
-  if (leftCash >= minPrice && sim.length > 0) {
+  if (leftCash >= minPrice && activePool.length > 0) {
     let guard = 0;
-    while (leftCash >= minPrice && guard < 5000) {
+    while (leftCash >= minPrice && guard < 10000) {
       guard++;
       const curTotal = sim.reduce((s, x) => s + x.simVal, 0);
-      const affordable = sim.filter(x => x.priceNum <= leftCash);
+      const affordable = activePool.filter(x => x.priceNum <= leftCash);
       if (!affordable.length) break;
 
       let candidate = null;
-      if (rebMode === 'equal_sector') {
+      if (rebMode === 'equal_sector' || rebMode === 'diversify') {
         const curSecVal = {};
         sim.forEach(x => { curSecVal[x.sector] = (curSecVal[x.sector] || 0) + x.simVal; });
-        const targetSecShare = 1 / secList.length;
-        affordable.sort((a, b) => {
-          const defA = targetSecShare - (curSecVal[a.sector] / curTotal);
-          const defB = targetSecShare - (curSecVal[b.sector] / curTotal);
-          if (Math.abs(defB - defA) > 0.001) return defB - defA;
-          return a.simVal - b.simVal;
-        });
+        const allCatsCount = Object.keys(curSecVal).length || 1;
+        const targetSecShare = 1 / allCatsCount;
+        affordable.sort((a, b) => (targetSecShare - curSecVal[b.sector] / curTotal) - (targetSecShare - curSecVal[a.sector] / curTotal));
         candidate = affordable[0];
       } else {
         const targetShare = 1 / sim.length;
@@ -1753,110 +1774,50 @@ function renderXray() {
 
   const finalTotal = sim.reduce((s, x) => s + x.simVal, 0);
   const toBuy = sim.filter(x => x.addQty > 0).sort((a, b) => (b.addQty * b.priceNum) - (a.addQty * a.priceNum));
-
   const buyRowsHtml = toBuy.length
-    ? `<table class="reb-table">
-        <thead><tr><th>Акция</th><th>Доля: было → станет</th><th>Купить</th><th>Сумма</th></tr></thead>
-        <tbody>
-          ${toBuy.map(x => `
-            <tr>
-              <td><b>${x.name}</b> <span style="font-size:11px; color:#888;">${x.ticker}</span></td>
-              <td>${((x.val / totalVal) * 100).toFixed(1)}% → <b>${((x.simVal / finalTotal) * 100).toFixed(1)}%</b></td>
-              <td class="pos">+${x.addQty} шт</td>
-              <td>${money(x.addQty * x.priceNum)} ₽</td>
-            </tr>
-          `).join('')}
-        </tbody>
-      </table>
-      <div style="font-size:12px; color:#888; margin-top:6px;">Остаток кэша: <b>${money(leftCash)} ₽</b> (расчёт в штуках; при покупке учитывайте лотность бумаги на бирже).</div>`
-    : `<div style="font-size:12px; color:#888;">Введите сумму пополнения от ${money(minPrice)} ₽, чтобы получить план покупок.</div>`;
+    ? `<table class="reb-table"><thead><tr><th>Актив и категория</th><th>Доля: было → станет</th><th>Купить</th><th>Сумма</th></tr></thead><tbody>${toBuy.map(x => `<tr><td><b>${x.name}</b> <span style="font-size:11px; color:#888;">${x.ticker}</span>${x.isNew ? ' <span class="badge" style="background:#dcfce7; color:#166534;">+ ' + x.sector + '</span>' : ''}</td><td>${((x.val / totalVal) * 100).toFixed(1)}% → <b>${((x.simVal / finalTotal) * 100).toFixed(1)}%</b></td><td class="pos">+${x.addQty} шт</td><td>${money(x.addQty * x.priceNum)} ₽</td></tr>`).join('')}</tbody></table><div style="font-size:12px; color:#888; margin-top:6px;">Остаток кэша: <b>${money(leftCash)} ₽</b></div>`
+    : `<div style="font-size:12px; color:#888;">Введите сумму пополнения от ${isFinite(minPrice) ? money(minPrice) : '100'} ₽, чтобы получить план покупок.</div>`;
 
-  box.innerHTML = `
-    <div class="xray-grid">
-      <div class="xray-card">
-        <div style="font-size:13px; font-weight:bold; margin-bottom:4px;">📊 Распределение по секторам</div>
-        <div class="xray-sec-bar">${barHtml}</div>
-        <div class="xray-legend">${legendHtml}</div>
-        ${alertHtml}
-
-        <div style="font-size:13px; font-weight:bold; margin:14px 0 6px;">💰 Ожидаемые дивиденды (чистыми, -13%)</div>
-        <div style="display:flex; gap:16px; margin-bottom:8px;">
-          <div><span class="stat-lbl">К получению</span><div class="stat-val pos">${money(divNet)} ₽</div></div>
-          <div><span class="stat-lbl">Див. доходность</span><div class="stat-val">${divYieldPct.toFixed(2)}%</div></div>
-        </div>
-        ${divListHtml}
-      </div>
-
-      <div class="xray-card">
-        <div style="font-size:13px; font-weight:bold;">⚖️ Умный ребалансировщик (без продаж)</div>
-        <div class="reb-controls">
-          <input type="number" class="p-in" style="width:120px; text-align:left;" value="${rebCash}" min="0" step="1000" onchange="onRebCashChange(this.value)" placeholder="Сумма, ₽">
-          <button type="button" class="n-chip ${rebMode === 'equal_stock' ? 'active' : ''}" onclick="setRebMode('equal_stock')">Выровнять акции</button>
-          <button type="button" class="n-chip ${rebMode === 'equal_sector' ? 'active' : ''}" onclick="setRebMode('equal_sector')">Выровнять сектора</button>
-        </div>
-        ${buyRowsHtml}
-      </div>
-    </div>
-  `;
+  box.innerHTML = `<div class="xray-grid"><div class="xray-card"><div style="font-size:13px; font-weight:bold; margin-bottom:4px;">📊 Распределение по секторам и фондам</div><div class="xray-sec-bar">${barHtml}</div><div class="xray-legend">${legendHtml}</div>${alertHtml}<div style="font-size:13px; font-weight:bold; margin:14px 0 6px;">💰 Ожидаемые дивиденды (чистыми, -13%)</div><div style="display:flex; gap:16px; margin-bottom:8px;"><div><span class="stat-lbl">К получению</span><div class="stat-val pos">${money(divNet)} ₽</div></div><div><span class="stat-lbl">Доходность к портфелю</span><div class="stat-val">${divYieldPct.toFixed(2)}%</div></div></div>${divListHtml}</div><div class="xray-card"><div style="font-size:13px; font-weight:bold;">⚖️ Умный ребалансировщик (без продаж)</div><div class="reb-controls"><input type="number" class="p-in" style="width:110px; text-align:left;" value="${rebCash}" min="0" step="1000" onchange="onRebCashChange(this.value)" placeholder="Сумма, ₽"><button type="button" class="n-chip ${rebMode === 'equal_stock' ? 'active' : ''}" onclick="setRebMode('equal_stock')">Выровнять активы</button><button type="button" class="n-chip ${rebMode === 'equal_sector' ? 'active' : ''}" onclick="setRebMode('equal_sector')">Выровнять категории</button><button type="button" class="n-chip ${rebMode === 'diversify' ? 'active' : ''}" onclick="setRebMode('diversify')">🌐 Новые категории</button></div>${buyRowsHtml}</div></div>`;
 }
 
 function updateGlobalCapital() {
   const box = document.getElementById('globalCapBox');
   if (!box) return;
 
-  // 1. Акции
   let sVal = 0, sInv = 0;
-  quotes.forEach(q => {
-    const m = metrics(q);
-    if (m.has) {
-      sVal += m.val;
-      if (m.avg > 0) sInv += m.inv;
-    }
-  });
+  quotes.forEach(q => { const m = metrics(q); if (m.has) { sVal += m.val; if (m.avg > 0) sInv += m.inv; } });
 
-  // 2. Облигации
   let bVal = 0, bInv = 0, bCoupNet = 0;
-  const allBonds = [...(bondsData.ofz || new Array()), ...(bondsData.corp || new Array())];
-  allBonds.forEach(b => {
+  [...(bondsData.ofz || []), ...(bondsData.corp || [])].forEach(b => {
     const m = bondMetrics(b);
-    if (m.has) {
-      bVal += m.val;
-      bCoupNet += m.yearCoup;
-      if (m.avg > 0) bInv += m.inv;
-    }
+    if (m.has) { bVal += m.val; bCoupNet += m.yearCoup; if (m.avg > 0) bInv += m.inv; }
   });
 
-  const totalVal = sVal + bVal;
-  if (totalVal <= 0) {
-    box.style.display = 'none';
-    return;
-  }
+  let eVal = 0, eInv = 0;
+  etfs.forEach(e => { const m = metrics(e); if (m.has) { eVal += m.val; if (m.avg > 0) eInv += m.inv; } });
+
+  const totalVal = sVal + bVal + eVal;
+  if (totalVal <= 0) { box.style.display = 'none'; return; }
   box.style.display = 'grid';
   box.style.gridTemplateColumns = window.innerWidth <= 640 ? 'repeat(2, 1fr)' : 'repeat(4, 1fr)';
 
-  // 3. Предстоящие дивиденды по акциям портфеля (-13%)
   let divGross = 0;
   const todayNum = typeof getTodayNum === 'function' ? getTodayNum() : 0;
   dividends.forEach(d => {
-    const p = port[d.ticker];
-    const divVal = num(d.div_rub);
-    const dDate = dateVal(d.buy_before || d.reg_date);
-    const isUpcoming = todayNum === 0 || dDate === 0 || dDate >= todayNum;
-    if (p && p.qty > 0 && divVal > 0 && isUpcoming) {
-      divGross += p.qty * divVal;
-    }
+    const p = port[d.ticker], divVal = num(d.div_rub), dDate = dateVal(d.buy_before || d.reg_date);
+    if (p && p.qty > 0 && divVal > 0 && (todayNum === 0 || dDate === 0 || dDate >= todayNum)) divGross += p.qty * divVal;
   });
   const divNet = divGross * 0.87;
 
-  // 4. Заполняем карточки
-  const sPct = (sVal / totalVal) * 100;
-  const bPct = (bVal / totalVal) * 100;
+  const sPct = (sVal / totalVal) * 100, bPct = (bVal / totalVal) * 100, ePct = (eVal / totalVal) * 100;
   document.getElementById('gTotVal').innerText = money(totalVal) + ' ₽';
-  document.getElementById('gSplit').innerText = `Акции: ${sPct.toFixed(0)}% · Облиг.: ${bPct.toFixed(0)}%`;
+  document.getElementById('gSplit').innerText = eVal > 0
+    ? `Акц: ${sPct.toFixed(0)}% · Обл: ${bPct.toFixed(0)}% · Фонды: ${ePct.toFixed(0)}%`
+    : `Акции: ${sPct.toFixed(0)}% · Облиг.: ${bPct.toFixed(0)}%`;
 
-  const totalInv = sInv + bInv;
-  const pnlRub = totalInv > 0 ? (totalVal - totalInv) : 0;
-  const pnlPct = totalInv > 0 ? (pnlRub / totalInv) * 100 : 0;
+  const totalInv = sInv + bInv + eInv;
+  const pnlRub = totalInv > 0 ? (totalVal - totalInv) : 0, pnlPct = totalInv > 0 ? (pnlRub / totalInv) * 100 : 0;
   const sign = pnlRub > 0 ? '+' : '';
   const pnlEl = document.getElementById('gTotPnl');
   pnlEl.className = 'stat-val ' + (pnlRub > 0 ? 'pos' : (pnlRub < 0 ? 'neg' : ''));
@@ -1864,25 +1825,23 @@ function updateGlobalCapital() {
   document.getElementById('gTotInv').innerText = totalInv > 0 ? `Вложено: ${money(totalInv)} ₽` : 'Укажите ср. цену';
 
   const passYear = divNet + bCoupNet;
-  const passMonth = passYear / 12;
-  const passYield = totalVal > 0 ? (passYear / totalVal) * 100 : 0;
-
   document.getElementById('gPassYear').innerText = (passYear > 0 ? '+' : '') + money(passYear) + ' ₽';
   document.getElementById('gPassSplit').innerText = `Див: ${money(divNet)} ₽ · Куп: ${money(bCoupNet)} ₽`;
-  document.getElementById('gPassYield').innerText = passYield.toFixed(2) + '%';
-  document.getElementById('gPassMonth').innerText = `~${money(passMonth)} ₽ / мес`;
+  document.getElementById('gPassYield').innerText = (totalVal > 0 ? (passYear / totalVal) * 100 : 0).toFixed(2) + '%';
+  document.getElementById('gPassMonth').innerText = `~${money(passYear / 12)} ₽ / мес`;
 }
-
 
 async function start() {
   await initUserData();
   await loadSectors();
   loadMacro();
   await loadQuotes();
+  loadEtfs();
   loadDividends();
   loadBonds();
   loadNews();
   setInterval(loadQuotes, 15000);
+  setInterval(loadEtfs, 15000);
   setInterval(loadMacro, 60000);
   setInterval(loadBonds, 300000);
   setInterval(loadNews, 300000);

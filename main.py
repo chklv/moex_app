@@ -29,6 +29,7 @@ SHARES_URL = BASE_URL + "/q/shares/"
 DIVS_URL = BASE_URL + "/dividends/"
 OFZ_URL = BASE_URL + "/q/ofz/"
 CORP_URL = BASE_URL + "/q/bonds/"
+ETF_URL = BASE_URL + "/q/etf/"  
 
 DATA_FILE = "user_data.json"
 HISTORY_FILE = "portfolio_history.json"
@@ -42,12 +43,14 @@ HEADERS = {
 quotes_cache = {"updated_at": "Ожидание...", "data": []}
 divs_cache = {"updated_at": "Ожидание...", "data": []}
 bonds_cache = {"updated_at": "Ожидание...", "ofz": [], "corp": []}
+etf_cache = {"updated_at": "Ожидание...", "data": []} 
 NEWS_FEEDS = [
     ("Мосбиржа", "https://moex.com" + "/export/news.aspx?cat=100"),
     ("Ведомости · Финансы", "https://vedomosti.ru" + "/rss/rubric/finance"),
     ("Ведомости · Экономика", "https://vedomosti.ru" + "/rss/rubric/economics"),
     ("Smart-Lab", "https://smart-lab.ru" + "/news/rss/"),
-    ("Мировые рынки", "https://news." + "https://google.com"),
+    ("Мировые рынки · Ъ", "https://kommersant.ru" + "/RSS/section-world.xml"),
+    ("Мировые рынки · ТАСС", "https://tass.ru" + "/rss/v2.xml?sections=Ekonomika"),
 ]
 
 news_cache = {"updated_at": "Ожидание...", "data": []}
@@ -101,7 +104,12 @@ def record_portfolio_snapshot(quotes_list: list):
     if not portfolio:
         return
 
+    # Собираем цены акций, а затем добавляем цены фондов (БПИФ/ETF)
     prices = {q["ticker"]: parse_price(q["price"]) for q in quotes_list}
+    for e in etf_cache.get("data", []):
+        if e["ticker"] not in prices:
+            prices[e["ticker"]] = parse_price(e["price"])
+
     total_val = 0.0
     total_inv = 0.0
     has_positions = False
@@ -419,6 +427,128 @@ def update_bonds_job():
     except Exception as e:
         print(f"Ошибка парсинга облигаций: {e}")
 
+def fetch_moex_etf_prices() -> dict:
+    """Получает оборот (VALTODAY) и котировки фондов БПИФ/ETF с Мосбиржи (TQTF)."""
+    base = "https://moex.com"
+    path = "/iss/engines/stock/markets/shares/boards/TQTF/securities.json"
+    query = (
+        "?iss.meta=off&iss.only=marketdata,securities"
+        "&securities.columns=SECID,PREVPRICE"
+        "&marketdata.columns=SECID,LAST,LCURRENTPRICE,LASTTOPREVPRICE,VALTODAY,SYSTIME"
+    )
+    try:
+        resp = requests.get(base + path + query, headers=HEADERS, timeout=10, verify=False)
+        resp.raise_for_status()
+        js = resp.json()
+
+        prev_map = {r[0]: r[1] for r in js.get("securities", {}).get("data", []) if r[1] is not None}
+        moex_map = {}
+
+        for r in js.get("marketdata", {}).get("data", []):
+            secid, last, lcurrent, chg, val_today, systime = r
+            price = last if last is not None else (lcurrent if lcurrent is not None else prev_map.get(secid))
+            if price is not None:
+                sign = "+" if (chg is not None and float(chg) > 0) else ""
+                chg_str = f"{sign}{float(chg):.2f}%" if chg is not None else "0.00%"
+                val_rub = float(val_today) if val_today is not None else 0.0
+                vol_mln = f"{round(val_rub / 1_000_000):,}".replace(",", " ") if val_rub > 0 else "0"
+                time_str = systime.split(" ")[1] if (systime and " " in systime) else ""
+
+                moex_map[secid] = {
+                    "price": str(price),
+                    "change_day": chg_str,
+                    "volume": vol_mln,
+                    "volume_rub": val_rub,
+                    "time": time_str
+                }
+        return moex_map
+    except Exception as e:
+        print(f"Ошибка получения котировок ETF MOEX: {e}")
+        return {}
+
+
+def update_etf_job():
+    try:
+        msk_now = datetime.now(ZoneInfo("Europe/Moscow"))
+        is_weekend = msk_now.weekday() in (5, 6)
+        moex_etf = fetch_moex_etf_prices()
+
+        soup = fetch_soup(f"{ETF_URL}?_={int(time.time())}")
+        table = soup.find("table", class_="simple-little-table")
+        if not table:
+            tables = soup.find_all("table")
+            if tables:
+                table = max(tables, key=lambda t: len(t.find_all("tr")))
+        if not table:
+            return
+
+        header_row = table.find("tr")
+        headers = [th.get_text(" ", strip=True).lower() for th in header_row.find_all(["th", "td"])]
+
+        def find_col(keywords, default_idx):
+            for idx, h in enumerate(headers):
+                if any(k in h for k in keywords):
+                    return idx
+            return default_idx
+
+        idx_name = find_col(["имя", "название"], 1)
+        idx_ticker = find_col(["тикер"], 2)
+        idx_curr = find_col(["валюта"], 3)
+        idx_price = find_col(["цена"], 4)
+        idx_chg = find_col(["изм, %", "изм,%"], 5)
+        idx_time = find_col(["время"], 6)
+        idx_vol = find_col(["объем, млн", "объём, млн", "объем"], 7)
+
+        parsed_etf = []
+        for row in table.find_all("tr")[1:]:
+            cols = [col.get_text(" ", strip=True) for col in row.find_all(["td", "th"])]
+            if len(cols) <= idx_price or not cols[0].isdigit():
+                continue
+
+            def get_val(idx):
+                return cols[idx] if 0 <= idx < len(cols) else ""
+
+            ticker = get_val(idx_ticker)
+            if not ticker:
+                continue
+
+            price_clean = get_val(idx_price)
+            chg_day = get_val(idx_chg)
+            if chg_day and not chg_day.endswith("%") and chg_day not in ("—", "-"):
+                chg_day += "%"
+
+            volume = get_val(idx_vol)
+            volume_rub = parse_smartlab_volume_rub(volume)
+            trade_time = get_val(idx_time)
+
+            if ticker in moex_etf:
+                if moex_etf[ticker]["volume_rub"] > 0:
+                    volume = moex_etf[ticker]["volume"]
+                    volume_rub = moex_etf[ticker]["volume_rub"]
+                if is_weekend:
+                    price_clean = moex_etf[ticker]["price"]
+                    chg_day = moex_etf[ticker]["change_day"]
+                    if moex_etf[ticker]["time"]:
+                        trade_time = moex_etf[ticker]["time"]
+
+            parsed_etf.append({
+                "name": get_val(idx_name),
+                "ticker": ticker,
+                "currency": get_val(idx_curr) or "SUR",
+                "price": price_clean,
+                "change_day": chg_day,
+                "volume": volume,
+                "volume_rub": volume_rub,
+                "time": trade_time
+            })
+
+        if parsed_etf:
+            etf_cache["data"] = parsed_etf
+            etf_cache["updated_at"] = time.strftime("%H:%M:%S")
+            print(f"[{etf_cache['updated_at']}] ETF/БПИФ: {len(parsed_etf)}")
+    except Exception as e:
+        print(f"Ошибка парсинга ETF: {e}")     
+
 def update_news_job():
     items = []
     seen_titles = set()
@@ -633,16 +763,13 @@ scheduler = BackgroundScheduler()
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    update_dividends_job()
-    update_bonds_job()
-    update_quotes_job()
-    update_news_job()
-    update_macro_job()
-    scheduler.add_job(update_quotes_job, "interval", seconds=30)
-    scheduler.add_job(update_dividends_job, "interval", minutes=30)
-    scheduler.add_job(update_bonds_job, "interval", minutes=15)
-    scheduler.add_job(update_news_job, "interval", minutes=10)
-    scheduler.add_job(update_macro_job, "interval", minutes=1)
+    now = datetime.now()
+    scheduler.add_job(update_quotes_job, "interval", seconds=30, next_run_time=now)
+    scheduler.add_job(update_etf_job, "interval", seconds=30, next_run_time=now)
+    scheduler.add_job(update_macro_job, "interval", minutes=1, next_run_time=now)
+    scheduler.add_job(update_dividends_job, "interval", minutes=30, next_run_time=now)
+    scheduler.add_job(update_bonds_job, "interval", minutes=15, next_run_time=now)
+    scheduler.add_job(update_news_job, "interval", minutes=10, next_run_time=now)
     scheduler.start()
     yield
     scheduler.shutdown()
@@ -689,6 +816,10 @@ async def get_sectors():
 @app.get("/api/bonds")
 async def get_bonds():
     return JSONResponse(content=bonds_cache)
+
+@app.get("/api/etf")
+async def get_etf():
+    return JSONResponse(content=etf_cache)
 
 @app.get("/api/news")
 async def get_news():
