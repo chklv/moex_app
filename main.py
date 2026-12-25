@@ -179,11 +179,13 @@ def fetch_moex_prices() -> dict:
 
                 moex_map[secid] = {
                     "price": str(price),
+                    "prev_price": float(prev_map[secid]) if prev_map.get(secid) is not None else 0.0,  # <-- ВСТАВИТЬ СЮДА
                     "change_day": chg_str,
                     "volume": vol_mln,
                     "volume_rub": val_rub,
                     "time": time_str
                 }
+                
         return moex_map
     except Exception as e:
         print(f"Ошибка получения котировок MOEX: {e}")
@@ -286,6 +288,7 @@ def update_quotes_job():
                 "name": get_val(idx_name),
                 "ticker": ticker,
                 "price": price_clean,
+                "prev_price": moex_data[ticker]["prev_price"] if ticker in moex_data else 0.0,
                 "change_day": chg_day,
                 "volume": volume,
                 "volume_rub": volume_rub,
@@ -456,6 +459,7 @@ def fetch_moex_etf_prices() -> dict:
 
                 moex_map[secid] = {
                     "price": str(price),
+                    "prev_price": float(prev_map[secid]) if prev_map.get(secid) is not None else 0.0,
                     "change_day": chg_str,
                     "volume": vol_mln,
                     "volume_rub": val_rub,
@@ -536,6 +540,7 @@ def update_etf_job():
                 "ticker": ticker,
                 "currency": get_val(idx_curr) or "SUR",
                 "price": price_clean,
+                "prev_price": moex_etf[ticker]["prev_price"] if ticker in moex_etf else 0.0,
                 "change_day": chg_day,
                 "volume": volume,
                 "volume_rub": volume_rub,
@@ -713,14 +718,31 @@ def fetch_ticker_yearly_moex(item: dict):
     try:
         date_from = (datetime.now(ZoneInfo("Europe/Moscow")) - timedelta(days=365)).strftime("%Y-%m-%d")
         host = ".".join(["iss", "moex", "com"])
-        url = f"https://{host}/iss/history/engines/stock/markets/shares/boards/TQBR/securities/{ticker}.json?from={date_from}&limit=300&iss.meta=off&iss.only=history&history.columns=TRADEDATE,LOW,HIGH,CLOSE"
+        base_url = (
+            f"https://{host}/iss/history/engines/stock/markets/shares/boards/TQBR/securities/{ticker}.json"
+            f"?from={date_from}&iss.meta=off&iss.only=history&history.columns=TRADEDATE,LOW,HIGH,CLOSE,VOLUME"
+        )
 
-        resp = requests.get(url, headers=HEADERS, timeout=10, verify=False)
-        if resp.status_code != 200:
-            return None
-        rows = resp.json().get("history", {}).get("data", [])
-        lows = [float(r[1]) for r in rows if r[1] is not None and float(r[1]) > 0]
-        highs = [float(r[2]) for r in rows if r[2] is not None and float(r[2]) > 0]
+        rows = []
+        # MOEX ISS отдает максимум 100 записей за запрос, забираем постранично
+        for start in (0, 100, 200):
+            resp = requests.get(f"{base_url}&start={start}&limit=100", headers=HEADERS, timeout=10, verify=False)
+            if resp.status_code != 200:
+                break
+            chunk = resp.json().get("history", {}).get("data", [])
+            if not chunk:
+                break
+            rows.extend(chunk)
+            if len(chunk) < 100:
+                break
+
+        # Фильтруем дни без сделок (где VOLUME == 0 или None), чтобы исключить пустые свечи
+        valid_rows = [r for r in rows if len(r) >= 5 and r[4] is not None and float(r[4]) > 0]
+        if not valid_rows:
+            valid_rows = rows
+
+        lows = [float(r[1]) for r in valid_rows if r[1] is not None and float(r[1]) > 0]
+        highs = [float(r[2]) for r in valid_rows if r[2] is not None and float(r[2]) > 0]
 
         cur_str = str(item.get("price", "0")).replace(" ", "").replace(",", ".")
         cur_price = float(cur_str) if cur_str not in ("", "—", "-") else 0.0

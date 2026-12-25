@@ -7,6 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="manifest" href="/manifest.json">
+<link rel="icon" href="/icon-192.png" type="image/png">
 <title>Котировки и Портфель ММВБ</title>
 <style>
   * { box-sizing: border-box; }
@@ -185,7 +186,7 @@
 </div>
 
 <div class="cap-box" id="globalCapBox" style="display:none;">
-  <div class="stat"><span class="stat-lbl">💼 Весь капитал</span><span class="stat-val" id="gTotVal">0 ₽</span><span class="cap-sub" id="gSplit">Акции: 0% · Облигации: 0%</span></div>
+  <div class="stat"><span class="stat-lbl">💼 Весь капитал</span><span class="stat-val" id="gTotVal">0 ₽</span><span id="gDayChg" style="font-size:14px; font-weight:700; margin-top:3px;">За день: —</span><span class="cap-sub" id="gSplit">Акции: 0% · Облигации: 0%</span></div>
   <div class="stat"><span class="stat-lbl">📈 Общий P&L</span><span class="stat-val" id="gTotPnl">0 ₽</span><span class="cap-sub" id="gTotInv">Вложено: 0 ₽</span></div>
   <div class="stat"><span class="stat-lbl">💰 Пассивный доход / год</span><span class="stat-val pos" id="gPassYear">0 ₽</span><span class="cap-sub" id="gPassSplit">Див: 0 ₽ · Куп: 0 ₽</span></div>
   <div class="stat"><span class="stat-lbl">🏦 Доходность капитала</span><span class="stat-val" id="gPassYield">0.00%</span><span class="cap-sub" id="gPassMonth">~0 ₽ / мес</span></div>
@@ -775,7 +776,7 @@ function updateSummary() {
   const box = document.getElementById('sumBox');
   if (!any) { box.style.display = 'none'; }
   else {
-    box.style.display = '';
+    box.style.display = 'none';
     document.getElementById('totInv').innerText = money(inv) + ' ₽';
     document.getElementById('totCur').innerText = money(cur) + ' ₽';
     const rub = inv > 0 ? cur - inv : 0, pct = inv > 0 ? (rub / inv) * 100 : 0;
@@ -786,7 +787,6 @@ function updateSummary() {
   }
   if (xrayVisible) renderXray();
   if (dividends.length > 0) renderDivs();
-  if (xrayVisible) renderXray();
   updateGlobalCapital();
 }
 
@@ -1471,85 +1471,7 @@ async function loadNews() {
   } catch (e) { setTimeout(loadNews, 3000); }
 }
 
-async function loadQuotes() {
-  try {
-    const res = await fetch('/api/quotes');
-    const json = await res.json();
-    quotes = json.data || [];
-    if (quotes.length === 0) {
-      document.getElementById('status').innerText = 'Загрузка котировок с биржи...';
-      setTimeout(loadQuotes, 2000);
-      return;
-    }
-    document.getElementById('status').innerText = 'Обновлено: ' + json.updated_at + ' | Акций: ' + quotes.length;
-    updateSummary(); render();
-    drawMarketMap();
-    renderMovers();
-    if (chartVisible) loadHistoryChart();
-  } catch (e) {
-    document.getElementById('status').innerText = 'Подключение к серверу...';
-    setTimeout(loadQuotes, 2000);
-  }
-}
 
-async function loadEtfs() {
-  try {
-    const res = await fetch('/api/etf');
-    const json = await res.json();
-    etfs = json.data || [];
-    if (etfs.length === 0) {
-      setTimeout(loadEtfs, 2000);
-      return;
-    }
-    updateCounters();
-    updateEtfSummary();
-    renderEtf();
-  } catch (e) { setTimeout(loadEtfs, 2000); }
-}
-
-async function loadDividends() {
-  try {
-    const res = await fetch('/api/dividends');
-    const json = await res.json();
-    dividends = json.data || [];
-    if (dividends.length === 0) {
-      setTimeout(loadDividends, 3000);
-      return;
-    }
-    renderDivs();
-    updateGlobalCapital();
-  } catch (e) { setTimeout(loadDividends, 3000); }
-}
-
-async function loadBonds() {
-  try {
-    const res = await fetch('/api/bonds');
-    const json = await res.json();
-    bondsData.ofz = json.ofz || [];
-    bondsData.corp = json.corp || [];
-    if (bondsData.ofz.length === 0 && bondsData.corp.length === 0) {
-      setTimeout(loadBonds, 3000);
-      return;
-    }
-    document.getElementById('ofzCnt').innerText = bondsData.ofz.length;
-    document.getElementById('corpCnt').innerText = bondsData.corp.length;
-    renderBonds();
-    updateGlobalCapital();
-  } catch (e) { setTimeout(loadBonds, 3000); }
-}
-
-async function loadNews() {
-  try {
-    const res = await fetch('/api/news');
-    const json = await res.json();
-    newsItems = json.data || [];
-    if (newsItems.length === 0) {
-      setTimeout(loadNews, 3000);
-      return;
-    }
-    renderNews();
-  } catch (e) { setTimeout(loadNews, 3000); }
-}
 
 let moversCollapsed = false, moversMinVol = 10;
 
@@ -1785,8 +1707,16 @@ function updateGlobalCapital() {
   const box = document.getElementById('globalCapBox');
   if (!box) return;
 
-  let sVal = 0, sInv = 0;
-  quotes.forEach(q => { const m = metrics(q); if (m.has) { sVal += m.val; if (m.avg > 0) sInv += m.inv; } });
+  let sVal = 0, sInv = 0, sPrevVal = 0;
+  quotes.forEach(q => {
+    const m = metrics(q);
+    if (m.has) {
+      sVal += m.val;
+      const prevPr = num(q.prev_price) > 0 ? num(q.prev_price) : num(q.price);
+      sPrevVal += m.qty * prevPr;
+      if (m.avg > 0) sInv += m.inv;
+    }
+  });
 
   let bVal = 0, bInv = 0, bCoupNet = 0;
   [...(bondsData.ofz || []), ...(bondsData.corp || [])].forEach(b => {
@@ -1794,10 +1724,21 @@ function updateGlobalCapital() {
     if (m.has) { bVal += m.val; bCoupNet += m.yearCoup; if (m.avg > 0) bInv += m.inv; }
   });
 
-  let eVal = 0, eInv = 0;
-  etfs.forEach(e => { const m = metrics(e); if (m.has) { eVal += m.val; if (m.avg > 0) eInv += m.inv; } });
+  let eVal = 0, eInv = 0, ePrevVal = 0;
+  etfs.forEach(e => {
+    const m = metrics(e);
+    if (m.has) {
+      eVal += m.val;
+      const prevPr = num(e.prev_price) > 0 ? num(e.prev_price) : num(e.price);
+      ePrevVal += m.qty * prevPr;
+      if (m.avg > 0) eInv += m.inv;
+    }
+  });
 
   const totalVal = sVal + bVal + eVal;
+  const totalPrevVal = sPrevVal + bVal + ePrevVal;
+
+  
   if (totalVal <= 0) { box.style.display = 'none'; return; }
   box.style.display = 'grid';
   box.style.gridTemplateColumns = window.innerWidth <= 640 ? 'repeat(2, 1fr)' : 'repeat(4, 1fr)';
@@ -1812,6 +1753,14 @@ function updateGlobalCapital() {
 
   const sPct = (sVal / totalVal) * 100, bPct = (bVal / totalVal) * 100, ePct = (eVal / totalVal) * 100;
   document.getElementById('gTotVal').innerText = money(totalVal) + ' ₽';
+  const dayDiff = totalVal - totalPrevVal;
+  const dayPct = totalPrevVal > 0 ? (dayDiff / totalPrevVal) * 100 : 0;
+  const daySign = dayDiff > 0 ? '+' : '';
+  const dayEl = document.getElementById('gDayChg');
+  if (dayEl) {
+    dayEl.className = (dayDiff > 0 ? 'pos' : (dayDiff < 0 ? 'neg' : ''));
+    dayEl.innerText = `За день: ${daySign}${money(dayDiff)} ₽ (${daySign}${dayPct.toFixed(2)}%) · Вчера: ${money(totalPrevVal)} ₽`;
+  }
   document.getElementById('gSplit').innerText = eVal > 0
     ? `Акц: ${sPct.toFixed(0)}% · Обл: ${bPct.toFixed(0)}% · Фонды: ${ePct.toFixed(0)}%`
     : `Акции: ${sPct.toFixed(0)}% · Облиг.: ${bPct.toFixed(0)}%`;
