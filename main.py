@@ -17,7 +17,6 @@ from fastapi.responses import FileResponse, JSONResponse
 from apscheduler.schedulers.background import BackgroundScheduler
 from contextlib import asynccontextmanager
 from concurrent.futures import ThreadPoolExecutor
-yearly_cache = {"data": [], "updated_at": 0}
 import warnings
 from bs4 import XMLParsedAsHTMLWarning
 
@@ -79,6 +78,9 @@ def save_json(path: str, data):
             json.dump(data, f, ensure_ascii=False, indent=2)
     except Exception as e:
         print(f"Ошибка записи {path}: {e}")
+
+YEARLY_FILE = "yearly_cache.json"
+yearly_cache = load_json(YEARLY_FILE, {"data": [], "updated_at": 0})
 
 
 def parse_price(val: str) -> float:
@@ -711,69 +713,84 @@ def update_macro_job():
 
     macro_cache["updated_at"] = time.strftime("%H:%M:%S")
 
-def fetch_ticker_yearly_moex(item: dict):
-    ticker = item.get("ticker")
-    if not ticker:
-        return None
-    try:
-        date_from = (datetime.now(ZoneInfo("Europe/Moscow")) - timedelta(days=365)).strftime("%Y-%m-%d")
-        host = ".".join(["iss", "moex", "com"])
-        base_url = (
-            f"https://{host}/iss/history/engines/stock/markets/shares/boards/TQBR/securities/{ticker}.json"
-            f"?from={date_from}&iss.meta=off&iss.only=history&history.columns=TRADEDATE,LOW,HIGH,CLOSE,VOLUME"
-        )
+def update_yearly_job():
+    source_quotes = quotes_cache.get("data", [])
+    if not source_quotes:
+        return
 
-        rows = []
-        # MOEX ISS отдает максимум 100 записей за запрос, забираем постранично
-        for start in (0, 100, 200):
-            resp = requests.get(f"{base_url}&start={start}&limit=100", headers=HEADERS, timeout=10, verify=False)
-            if resp.status_code != 200:
-                break
-            chunk = resp.json().get("history", {}).get("data", [])
-            if not chunk:
-                break
-            rows.extend(chunk)
-            if len(chunk) < 100:
-                break
+    date_from = (datetime.now(ZoneInfo("Europe/Moscow")) - timedelta(days=365)).strftime("%Y-%m-%d")
+    session = requests.Session()
+    session.headers.update(HEADERS)
+    host = ".".join(["iss", "moex", "com"])
 
-        # Фильтруем дни без сделок (где VOLUME == 0 или None), чтобы исключить пустые свечи
-        valid_rows = [r for r in rows if len(r) >= 5 and r[4] is not None and float(r[4]) > 0]
-        if not valid_rows:
-            valid_rows = rows
+    def fetch_one(item: dict):
+        ticker = item.get("ticker")
+        if not ticker:
+            return None
+        try:
+            ows = []
+            for start_idx in (0, 100, 200):
+                url = (
+                    f"https://{host}/iss/history/engines/stock/markets/shares/boards/TQBR/securities/{ticker}.json"
+                    f"?from={date_from}&start={start_idx}&iss.meta=off&iss.only=history&history.columns=LOW,HIGH,VOLUME"
+                )
+                resp = session.get(url, timeout=10, verify=False)
+                if resp.status_code != 200:
+                    break
+                chunk = resp.json().get("history", {}).get("data", [])
+                if not chunk:
+                    break
+                rows.extend(chunk)
+                if len(chunk) < 100:
+                    break
+                
+            rows = resp.json().get("history", {}).get("data", [])
+            valid_rows = [r for r in rows if len(r) >= 3 and r[2] is not None and float(r[2]) > 0]
+            if not valid_rows:
+                valid_rows = rows
 
-        lows = [float(r[1]) for r in valid_rows if r[1] is not None and float(r[1]) > 0]
-        highs = [float(r[2]) for r in valid_rows if r[2] is not None and float(r[2]) > 0]
+            lows = [float(r[0]) for r in valid_rows if r[0] is not None and float(r[0]) > 0]
+            highs = [float(r[1]) for r in valid_rows if r[1] is not None and float(r[1]) > 0]
 
-        cur_str = str(item.get("price", "0")).replace(" ", "").replace(",", ".")
-        cur_price = float(cur_str) if cur_str not in ("", "—", "-") else 0.0
+            cur_price = parse_price(str(item.get("price", "0")))
+            if cur_price > 0:
+                lows.append(cur_price)
+                highs.append(cur_price)
 
-        if cur_price > 0:
-            lows.append(cur_price)
-            highs.append(cur_price)
+            if not lows or not highs:
+                return None
 
-        if not lows or not highs:
+            min_y = min(lows)
+            max_y = max(highs)
+            rng = max_y - min_y
+            pos_pct = ((cur_price - min_y) / rng * 100) if (rng > 0 and cur_price > 0) else 0.0
+            from_min_pct = ((cur_price - min_y) / min_y * 100) if (min_y > 0 and cur_price > 0) else 0.0
+            to_max_pct = ((cur_price - max_y) / max_y * 100) if (max_y > 0 and cur_price > 0) else 0.0
+
+            return {
+                "name": item.get("name", ticker),
+                "ticker": ticker,
+                "price": cur_price,
+                "min_year": round(min_y, 4),
+                "max_year": round(max_y, 4),
+                "pos_pct": round(pos_pct, 1),
+                "from_min_pct": round(from_min_pct, 2),
+                "to_max_pct": round(to_max_pct, 2),
+                "volume_rub": item.get("volume_rub", 0)
+            }
+        except Exception:
             return None
 
-        min_y = min(lows)
-        max_y = max(highs)
-        pos_pct = ((cur_price - min_y) / (max_y - min_y) * 100) if (max_y > min_y and cur_price > 0) else 0.0
-        from_min_pct = ((cur_price - min_y) / min_y * 100) if (min_y > 0 and cur_price > 0) else 0.0
-        to_max_pct = ((cur_price - max_y) / max_y * 100) if (max_y > 0 and cur_price > 0) else 0.0
+    with ThreadPoolExecutor(max_workers=20) as pool:
+        results = list(pool.map(fetch_one, source_quotes))
 
-        return {
-            "name": item.get("name", ticker),
-            "ticker": ticker,
-            "price": cur_price,
-            "min_year": round(min_y, 4),
-            "max_year": round(max_y, 4),
-            "pos_pct": round(pos_pct, 1),
-            "from_min_pct": round(from_min_pct, 2),
-            "to_max_pct": round(to_max_pct, 2),
-            "volume_rub": item.get("volume_rub", 0)
-        }
-    except Exception as e:
-        print(f"Yearly error {ticker}: {e}")
-        return None
+    clean = [r for r in results if r is not None]
+    if clean:
+        yearly_cache["data"] = clean
+        yearly_cache["updated_at"] = time.time()
+        save_json(YEARLY_FILE, yearly_cache)
+        print(f"[{time.strftime('%H:%M:%S')}] Годовой диапазон обновлён и сохранён: {len(clean)} бумаг")
+
 
 def serve_static_if_exists(filename: str, media_type: str = None):
     if os.path.exists(filename):
@@ -792,6 +809,7 @@ async def lifespan(app: FastAPI):
     scheduler.add_job(update_dividends_job, "interval", minutes=30, next_run_time=now)
     scheduler.add_job(update_bonds_job, "interval", minutes=15, next_run_time=now)
     scheduler.add_job(update_news_job, "interval", minutes=10, next_run_time=now)
+    scheduler.add_job(update_yearly_job, "interval", hours=4, next_run_time=now + timedelta(seconds=5))
     scheduler.start()
     yield
     scheduler.shutdown()
@@ -866,28 +884,26 @@ async def api_save_user_data(payload: dict = Body(...)):
 @app.get("/api/yearly-range")
 def get_yearly_range():
     now_ts = time.time()
-    # Кэшируем годовые экстремумы на 1 час (3600 сек), но обновляем текущую цену из quotes_cache
-    if yearly_cache["data"] and (now_ts - yearly_cache["updated_at"] < 3600):
-        cur_prices = {}
-        for q in quotes_cache.get("data", []):
-            try:
-                cur_prices[q["ticker"]] = float(str(q["price"]).replace(" ", "").replace(",", "."))
-            except ValueError:
-                pass
-        updated_list = []
-        for row in yearly_cache["data"]:
-            item = dict(row)
-            cp = cur_prices.get(item["ticker"], item["price"])
-            if cp > 0:
-                item["price"] = cp
-                item["min_year"] = min(item["min_year"], cp)
-                item["max_year"] = max(item["max_year"], cp)
-                rng = item["max_year"] - item["min_year"]
-                item["pos_pct"] = round(((cp - item["min_year"]) / rng * 100), 1) if rng > 0 else 0.0
-                item["from_min_pct"] = round(((cp - item["min_year"]) / item["min_year"] * 100), 2) if item["min_year"] > 0 else 0.0
-                item["to_max_pct"] = round(((cp - item["max_year"]) / item["max_year"] * 100), 2) if item["max_year"] > 0 else 0.0
-            updated_list.append(item)
-        return {"data": updated_list}
+    if not yearly_cache.get("data"):
+        update_yearly_job()
+    elif now_ts - yearly_cache.get("updated_at", 0) > 14400:
+        scheduler.add_job(update_yearly_job, next_run_time=datetime.now())
+
+    cur_prices = {q["ticker"]: parse_price(str(q["price"])) for q in quotes_cache.get("data", [])}
+    updated_list = []
+    for row in yearly_cache.get("data", []):
+        item = dict(row)
+        cp = cur_prices.get(item["ticker"], item["price"])
+        if cp > 0:
+            item["price"] = cp
+            item["min_year"] = min(item["min_year"], cp)
+            item["max_year"] = max(item["max_year"], cp)
+            rng = item["max_year"] - item["min_year"]
+            item["pos_pct"] = round(((cp - item["min_year"]) / rng * 100), 1) if rng > 0 else 0.0
+            item["from_min_pct"] = round(((cp - item["min_year"]) / item["min_year"] * 100), 2) if item["min_year"] > 0 else 0.0
+            item["to_max_pct"] = round(((cp - item["max_year"]) / item["max_year"] * 100), 2) if item["max_year"] > 0 else 0.0
+        updated_list.append(item)
+    return {"data": updated_list}
 
     source_quotes = quotes_cache.get("data", [])
     if not source_quotes:
@@ -902,10 +918,69 @@ def get_yearly_range():
         yearly_cache["updated_at"] = now_ts
     return {"data": clean}
 
+ticker_chart_cache = {}
+
+@app.get("/api/chart/{ticker}")
+def get_ticker_chart(ticker: str, days: int = 365):
+    t_up = ticker.strip().upper()
+    days = max(7, min(days, 1825))
+    cache_key = f"{t_up}_{days}"
+    now_ts = time.time()
+
+    if cache_key in ticker_chart_cache and (now_ts - ticker_chart_cache[cache_key]["ts"] < 900):
+        return JSONResponse(content=ticker_chart_cache[cache_key]["payload"])
+
+    date_from = (datetime.now(ZoneInfo("Europe/Moscow")) - timedelta(days=days)).strftime("%Y-%m-%d")
+    host = ".".join(["iss", "moex", "com"])
+    points = []
+
+    for board in ("TQBR", "TQTF"):
+        start_idx = 0
+        while start_idx < 1000:
+            url = (
+                f"https://{host}/iss/history/engines/stock/markets/shares/boards/{board}/securities/{t_up}.json"
+                f"?from={date_from}&start={start_idx}&iss.meta=off&iss.only=history&history.columns=TRADEDATE,CLOSE,VOLUME"
+            )
+            try:
+                resp = requests.get(url, headers=HEADERS, timeout=10, verify=False)
+                if resp.status_code != 200:
+                    break
+                rows = resp.json().get("history", {}).get("data", [])
+                if not rows:
+                    break
+                for r in rows:
+                    if len(r) >= 2 and r[1] is not None and float(r[1]) > 0:
+                        points.append({"date": r[0], "close": float(r[1])})
+                if len(rows) < 100:
+                    break
+                start_idx += 100
+            except Exception as e:
+                print(f"Chart error {t_up} ({board}): {e}")
+                break
+        if points:
+            break
+
+    cur_item = next((q for q in quotes_cache.get("data", []) if q["ticker"] == t_up), None)
+    if not cur_item:
+        cur_item = next((e for e in etf_cache.get("data", []) if e["ticker"] == t_up), None)
+
+    if cur_item:
+        cur_p = parse_price(str(cur_item.get("price", "0")))
+        today_str = datetime.now(ZoneInfo("Europe/Moscow")).strftime("%Y-%m-%d")
+        if cur_p > 0:
+            if points and points[-1]["date"] == today_str:
+                points[-1]["close"] = cur_p
+            else:
+                points.append({"date": today_str, "close": cur_p})
+
+    payload = {"ticker": t_up, "days": days, "points": points}
+    if points:
+        ticker_chart_cache[cache_key] = {"ts": now_ts, "payload": payload}
+    return JSONResponse(content=payload)
+
 @app.get("/api/history")
 async def api_get_history():
     return JSONResponse(content=load_json(HISTORY_FILE, []))
-
 
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 8000))
