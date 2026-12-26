@@ -1,4 +1,5 @@
 from datetime import timedelta
+import re
 import urllib3
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 import xml.etree.ElementTree as ET
@@ -14,6 +15,7 @@ from bs4 import BeautifulSoup
 from fastapi import FastAPI, Body
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
 from apscheduler.schedulers.background import BackgroundScheduler
 from contextlib import asynccontextmanager
 from concurrent.futures import ThreadPoolExecutor
@@ -81,7 +83,6 @@ def save_json(path: str, data):
 
 YEARLY_FILE = "yearly_cache.json"
 yearly_cache = load_json(YEARLY_FILE, {"data": [], "updated_at": 0})
-
 
 def parse_price(val: str) -> float:
     if not val:
@@ -743,7 +744,7 @@ def update_yearly_job():
                 rows.extend(chunk)
                 if len(chunk) < 100:
                     break
-                
+
             rows = resp.json().get("history", {}).get("data", [])
             valid_rows = [r for r in rows if len(r) >= 3 and r[2] is not None and float(r[2]) > 0]
             if not valid_rows:
@@ -816,6 +817,10 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(lifespan=lifespan)
 
+LOGO_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "logo")
+if os.path.isdir(LOGO_DIR):
+    app.mount("/logo", StaticFiles(directory=LOGO_DIR), name="logo")
+
 @app.get("/")
 async def read_root():
     return FileResponse("index.html")
@@ -841,8 +846,10 @@ async def get_icon_512():
 
 
 @app.get("/api/quotes")
-async def get_quotes():
-    return JSONResponse(content=quotes_cache)
+def get_quotes():
+    existing_logos = {os.path.splitext(f)[0].upper() for f in os.listdir("logo")} if os.path.isdir("logo") else set()
+    data = [{**q, "has_logo": q["ticker"].upper() in existing_logos} for q in quotes_cache["data"]]
+    return {"updated_at": quotes_cache["updated_at"], "market_status": quotes_cache.get("market_status", ""), "data": data}
 
 
 @app.get("/api/dividends")
@@ -852,6 +859,7 @@ async def get_dividends():
 @app.get("/api/sectors")
 async def get_sectors():
     return JSONResponse(content=load_json("sectors.json", {}))
+
 
 @app.get("/api/bonds")
 async def get_bonds():

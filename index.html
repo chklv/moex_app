@@ -202,6 +202,9 @@
   body.dark .clickable-name { color: #60a5fa; }
   @media (max-width: 640px) { .modal-stats { grid-template-columns: repeat(2, 1fr); } }
 
+  .stock-cell { display: flex; align-items: center; gap: 8px; }
+  .stock-logo { width: 22px; height: 22px; border-radius: 50%; object-fit: contain; flex-shrink: 0; }
+
 </style>
 </head>
 <body>
@@ -1192,7 +1195,12 @@ function render() {
     sp.onclick = () => { favs.has(item.ticker) ? favs.delete(item.ticker) : favs.add(item.ticker); save(); render(); };
     tdStar.appendChild(sp);
 
-    const tdName = document.createElement('td'); tdName.style.fontWeight = 'bold'; tdName.className = 'clickable-name'; tdName.innerText = item.name; tdName.title = 'Открыть график ' + item.ticker;
+    const tdName = document.createElement('td');
+    tdName.style.fontWeight = 'bold';
+    tdName.title = 'Открыть график ' + item.ticker;
+    const tickUpper = item.ticker.trim().toUpperCase();
+    tdName.innerHTML = `<div class="stock-cell"><img class="stock-logo" src="/logo/${encodeURIComponent(tickUpper)}.png" loading="lazy" onerror="this.style.display='none'"><span class="clickable-name">${item.name}</span></div>`;
+    tdName.onclick = () => openStockModal(item.ticker, item.name);
     tdName.onclick = () => openStockModal(item.ticker, item.name);
     const tdTick = document.createElement('td'); tdTick.innerText = item.ticker;
     const tdPrice = document.createElement('td'); tdPrice.innerText = item.price;
