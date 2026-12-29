@@ -254,6 +254,7 @@
     </div>
     <button class="action-btn" onclick="toggleChart()">📊 График</button>
     <button class="action-btn" onclick="toggleXray()">🩺 Рентген</button>
+    <button class="action-btn" onclick="toggleMarkowitz()">📐 Марковиц</button>
     <div class="search-box">
       <input type="text" id="search" placeholder="Поиск акций..." oninput="render(); drawMarketMap();">
       <button type="button" class="action-btn search-clear-btn" id="searchClearBtn" onclick="clearSharesSearch()" title="Сбросить поиск">✕</button>
@@ -278,6 +279,91 @@
       <button class="n-chip" onclick="toggleXray()">Закрыть</button>
     </div>
     <div id="xrayContent"></div>
+  </div>
+
+  <div class="xray-box" id="mptBox" style="display:none;">
+    <div class="map-head" style="margin-bottom:8px;">
+      <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+        <span style="font-size:14px; font-weight:bold;">📐 Модель Марковица (2 года, MOEX)</span>
+        <span class="badge" id="mptRfBadge">Безриск. ставка: —</span>
+        <span style="font-size:12px; color:#64748b;" id="mptDaysInfo"></span>
+      </div>
+      <button class="n-chip" onclick="toggleMarkowitz()">Закрыть</button>
+    </div>
+
+    <div class="reb-controls" style="margin-bottom:12px;">
+      <label class="btn-lbl" style="min-height:32px; padding:4px 10px; font-size:13px;">
+        <input type="checkbox" id="mptIncludeFavs" checked onchange="runMarkowitz()"> + Бумаги из Избранного (★)
+      </label>
+      <label style="font-size:13px; display:inline-flex; align-items:center; gap:6px;">
+        Макс. доля 1 бумаги:
+        <select id="mptMaxWeight" class="p-in" style="width:74px; text-align:left;" onchange="runMarkowitz()">
+          <option value="0.20">20%</option>
+          <option value="0.25">25%</option>
+          <option value="0.35" selected>35%</option>
+          <option value="0.50">50%</option>
+          <option value="1.00">100%</option>
+        </select>
+      </label>
+      <button type="button" class="n-chip active" onclick="runMarkowitz()">🔄 Пересчитать</button>
+    </div>
+
+    <div id="mptStatus" style="font-size:13px; color:#64748b; margin-bottom:8px;"></div>
+
+    <div id="mptBody" style="display:none;">
+      <div class="modal-stats" style="grid-template-columns: repeat(3, 1fr); margin-bottom:12px;">
+        <div class="stat">
+          <span class="stat-lbl">Текущий портфель</span>
+          <span class="stat-val" id="mptCurStat" style="font-size:14px;">—</span>
+          <span class="cap-sub" id="mptCurSub">—</span>
+        </div>
+        <div class="stat">
+          <span class="stat-lbl">⭐ Макс. Шарп (оптимум)</span>
+          <span class="stat-val pos" id="mptShpStat" style="font-size:14px;">—</span>
+          <span class="cap-sub" id="mptShpSub">—</span>
+        </div>
+        <div class="stat">
+          <span class="stat-lbl">🛡 Мин. риск (Min Vol)</span>
+          <span class="stat-val" id="mptMinStat" style="font-size:14px;">—</span>
+          <span class="cap-sub" id="mptMinSub">—</span>
+        </div>
+      </div>
+
+      <div class="xray-grid">
+        <div class="xray-card" id="mptChartCard" style="display:flex; flex-direction:column; min-height:320px; max-height:680px;">
+          <div style="font-size:13px; font-weight:bold; margin-bottom:6px; flex-shrink:0;">Граница эффективности (Риск vs Доходность)</div>
+          <div style="position:relative; flex:1; min-height:240px; width:100%;">
+            <canvas id="mptCanvas" style="position:absolute; inset:0; width:100%; height:100%; display:block;"></canvas>
+          </div>
+          <div style="display:flex; gap:12px; flex-wrap:wrap; font-size:11px; margin-top:8px; color:#64748b; flex-shrink:0;">
+            <span>● Портфели</span>
+            <span style="color:#3b82f6; font-weight:bold;">━ Граница</span>
+            <span style="color:#f59e0b; font-weight:bold;">◆ Текущий</span>
+            <span style="color:#10b981; font-weight:bold;">★ Макс. Шарп</span>
+            <span style="color:#8b5cf6; font-weight:bold;">■ Мин. риск</span>
+          </div>
+        </div>
+
+        <div class="xray-card" style="overflow-x:auto;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:6px; flex-wrap:wrap;">
+            <span style="font-size:13px; font-weight:bold;">Оптимальные веса активов</span>
+            <button type="button" class="n-chip active" onclick="applyMarkowitzToRebalancer()" title="Рассчитать покупки в ребалансировщике по весам Шарпа">⚖️ Докупить по Шарпу</button>
+          </div>
+          <table class="reb-table">
+            <thead>
+              <tr>
+                <th>Бумага</th>
+                <th>Дох / Риск</th>
+                <th>Сейчас</th>
+                <th>Макс. Шарп</th>
+                <th>Мин. риск</th>
+              </tr>
+            </thead>
+            <tbody id="mptTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
   </div>
 
   <div class="news-box" id="newsBox">
@@ -373,7 +459,7 @@
 <div id="view-yearly" style="display:none;">
   <div class="controls">
     <label class="btn-lbl"><input type="checkbox" id="onlyMyYearly" onchange="renderYearly()"> Мои акции (портфель / избранное)</label>
-    <input type="text" id="searchYearly" placeholder="Поиск по компании или тикеру..." onkeyup="renderYearly()">
+    <input type="text" id="searchYearly" placeholder="Поиск по компании или тикеру..." oninput="renderYearly()">
     <span id="yearlyStatus" style="font-size:12px; color:#64748b;"></span>
   </div>
   <div class="table-wrap">
@@ -678,7 +764,7 @@ async function loadYearly() {
 }
 
 function renderYearly() {
-  const s = (document.getElementById('searchYearly')?.value || '').toLowerCase();
+  const s = (document.getElementById('searchYearly')?.value || '').trim().toLowerCase();
   const onlyMy = document.getElementById('onlyMyYearly')?.checked || false;
 
   let list = yearlyData.filter(item => {
@@ -692,6 +778,11 @@ function renderYearly() {
   if (!tbody) return;
   tbody.innerHTML = '';
 
+  if (!list.length) {
+    tbody.innerHTML = '<tr><td colspan="8" style="text-align:center; color:#888; padding:20px;">Нет данных по выбранным фильтрам</td></tr>';
+    return;
+  }
+
   list.forEach(item => {
     const tr = document.createElement('tr');
     if (port[item.ticker] && port[item.ticker].qty > 0) tr.classList.add('has-pos');
@@ -700,9 +791,15 @@ function renderYearly() {
     const posClamped = Math.max(0, Math.min(100, item.pos_pct || 0));
     const fromMinStr = item.from_min_pct > 0 ? `+${item.from_min_pct.toFixed(2)}%` : `${item.from_min_pct.toFixed(2)}%`;
     const toMaxStr = `${item.to_max_pct.toFixed(2)}%`;
+    const tickUpper = item.ticker.trim().toUpperCase();
 
     tr.innerHTML = `
-      <td style="text-align:left; font-weight:bold;">${item.name}</td>
+      <td style="text-align:left; font-weight:bold;">
+        <div class="stock-cell" onclick="openStockModal('${item.ticker}', '${item.name.replace(/'/g, "\\'")}')" title="Открыть график ${item.ticker}">
+          <img class="stock-logo" src="/logo/${encodeURIComponent(tickUpper)}.png" loading="lazy" onerror="this.style.display='none'">
+          <span class="clickable-name">${item.name}</span>
+        </div>
+      </td>
       <td style="text-align:left;">${item.ticker}</td>
       <td>${fmtPrice(item.min_year)}</td>
       <td style="font-weight:bold;">${fmtPrice(item.price)}</td>
@@ -1172,16 +1269,22 @@ function render() {
     }
   }
 
-  if (document.activeElement && document.activeElement.classList.contains('p-in')) return;
-  const oFav = document.getElementById('onlyFav').checked, oPort = document.getElementById('onlyPort').checked;
+  const oFav = document.getElementById('onlyFav').checked;
+  const oPort = document.getElementById('onlyPort').checked;
   let list = quotes.map(q => ({ ...q, ...metrics(q) })).filter(q =>
     (q.name.toLowerCase().includes(s) || q.ticker.toLowerCase().includes(s)) &&
     (!oFav || favs.has(q.ticker)) && (!oPort || q.has) && matchSector(q.ticker)
   );
-  const sorted = [...sortArray(list.filter(q => favs.has(q.ticker)), sort), ...sortArray(list.filter(q => !favs.has(q.ticker)), sort)];
+  const sorted = [
+    ...sortArray(list.filter(q => favs.has(q.ticker)), sort),
+    ...sortArray(list.filter(q => !favs.has(q.ticker)), sort)
+  ];
 
   const tbody = document.getElementById('tbody');
   tbody.innerHTML = '';
+
+  const fallbackColors = ['#3b82f6', '#10b981', '#f59e0b', '#8b5cf6', '#06b6d4', '#ec4899', '#6366f1', '#14b8a6'];
+
   sorted.forEach(item => {
     const tr = document.createElement('tr');
     const isFav = favs.has(item.ticker);
@@ -1199,36 +1302,64 @@ function render() {
     tdName.style.fontWeight = 'bold';
     tdName.title = 'Открыть график ' + item.ticker;
     const tickUpper = item.ticker.trim().toUpperCase();
-    tdName.innerHTML = `<div class="stock-cell"><img class="stock-logo" src="/logo/${encodeURIComponent(tickUpper)}.png" loading="lazy" onerror="this.style.display='none'"><span class="clickable-name">${item.name}</span></div>`;
+    const colorIdx = tickUpper.split('').reduce((acc, ch) => acc + ch.charCodeAt(0), 0) % fallbackColors.length;
+    const logoHtml = item.has_logo
+      ? `<img class="stock-logo" src="/logo/${encodeURIComponent(tickUpper)}.png" loading="lazy">`
+      : `<span class="stock-logo" style="display:inline-flex;align-items:center;justify-content:center;background:${fallbackColors[colorIdx]};color:#fff;font-size:11px;font-weight:700;">${tickUpper[0] || ''}</span>`;
+
+    tdName.innerHTML = `<div class="stock-cell">${logoHtml}<span class="clickable-name">${item.name}</span></div>`;
     tdName.onclick = () => openStockModal(item.ticker, item.name);
-    tdName.onclick = () => openStockModal(item.ticker, item.name);
-    const tdTick = document.createElement('td'); tdTick.innerText = item.ticker;
-    const tdPrice = document.createElement('td'); tdPrice.innerText = item.price;
-    const tdChg = document.createElement('td'); tdChg.innerText = item.change_day;
+
+    const tdTick = document.createElement('td');
+    tdTick.innerText = item.ticker;
+
+    const tdPrice = document.createElement('td');
+    tdPrice.innerText = item.price;
+
+    const tdChg = document.createElement('td');
+    tdChg.innerText = item.change_day;
     if (item.change_day.includes('+')) tdChg.className = 'pos';
     if (item.change_day.includes('-')) tdChg.className = 'neg';
 
-    const tdVal = document.createElement('td'); tdVal.innerText = item.has ? money(item.val) : '—';
-    const tdRub = document.createElement('td'), tdPct = document.createElement('td');
-    const sign = item.rub > 0 ? '+' : '', cls = item.rub > 0 ? 'pos' : (item.rub < 0 ? 'neg' : '');
+    const tdVal = document.createElement('td');
+    tdVal.innerText = item.has ? money(item.val) : '—';
+
+    const tdRub = document.createElement('td');
+    const tdPct = document.createElement('td');
+    const sign = item.rub > 0 ? '+' : '';
+    const cls = item.rub > 0 ? 'pos' : (item.rub < 0 ? 'neg' : '');
     tdRub.className = tdPct.className = cls;
     tdRub.innerText = (item.has && item.avg > 0) ? sign + money(item.rub) : '—';
     tdPct.innerText = (item.has && item.avg > 0) ? sign + item.pct.toFixed(2) + '%' : '—';
 
     const pData = port[item.ticker] || {};
-    const tdQty = document.createElement('td'), inQty = document.createElement('input');
-    inQty.type = 'number'; inQty.inputMode = 'numeric'; inQty.step = '1'; inQty.min = '0'; inQty.className = 'p-in'; inQty.placeholder = '0';
+    const tdQty = document.createElement('td');
+    const inQty = document.createElement('input');
+    inQty.type = 'number';
+    inQty.inputMode = 'numeric';
+    inQty.step = '1';
+    inQty.min = '0';
+    inQty.className = 'p-in';
+    inQty.placeholder = '0';
     inQty.value = pData.qty || '';
     inQty.oninput = e => onEdit(item.ticker, 'qty', e.target.value, tr, tdVal, tdRub, tdPct);
     tdQty.appendChild(inQty);
 
-    const tdAvg = document.createElement('td'), inAvg = document.createElement('input');
-    inAvg.type = 'number'; inAvg.inputMode = 'decimal'; inAvg.step = '0.01'; inAvg.min = '0'; inAvg.className = 'p-in'; inAvg.placeholder = '0.00';
+    const tdAvg = document.createElement('td');
+    const inAvg = document.createElement('input');
+    inAvg.type = 'number';
+    inAvg.inputMode = 'decimal';
+    inAvg.step = '0.01';
+    inAvg.min = '0';
+    inAvg.className = 'p-in';
+    inAvg.placeholder = '0.00';
     inAvg.value = pData.avg || '';
     inAvg.oninput = e => onEdit(item.ticker, 'avg', e.target.value, tr, tdVal, tdRub, tdPct);
     tdAvg.appendChild(inAvg);
 
-    const tdVol = document.createElement('td'); tdVol.innerText = item.volume;
+    const tdVol = document.createElement('td');
+    tdVol.innerText = item.volume;
+
     [tdStar, tdName, tdTick, tdPrice, tdChg, tdQty, tdAvg, tdVal, tdRub, tdPct, tdVol].forEach(c => tr.appendChild(c));
     tbody.appendChild(tr);
   });
@@ -1667,7 +1798,7 @@ function onRebCashChange(val) {
   renderXray();
 }
 
-function setRebMode(mode) { rebMode = mode; renderXray(); }
+function setRebMode(mode) { mptCustomTargetWeights = null; rebMode = mode; renderXray(); }
 
 function getEtfCategory(e) {
   const t = (e.ticker || '').toUpperCase();
@@ -1757,7 +1888,17 @@ function renderXray() {
   // Подготовка кандидатов для ребалансировки
   let sim = positions.map(p => ({ ...p, addQty: 0, simVal: p.val, isNew: false }));
 
-  if (rebMode === 'diversify') {
+  if (mptCustomTargetWeights) {
+    const ownedTickers = new Set(sim.map(x => x.ticker.toUpperCase()));
+    Object.keys(mptCustomTargetWeights).forEach(tUp => {
+      if (!ownedTickers.has(tUp)) {
+        const qItem = quotes.find(q => q.ticker.toUpperCase() === tUp) || etfs.find(e => e.ticker.toUpperCase() === tUp);
+        if (qItem && num(qItem.price) > 0) {
+          sim.push({ ...qItem, priceNum: num(qItem.price), sector: tickerSector[tUp] || getEtfCategory(qItem), val: 0, simVal: 0, addQty: 0, isNew: true });
+        }
+      }
+    });
+  } else if (rebMode === 'diversify') {
     const ownedSectors = new Set(positions.map(p => p.sector));
     const ownedTickers = new Set(positions.map(p => p.ticker));
     const bestByCat = {};
@@ -1802,8 +1943,15 @@ function renderXray() {
       const affordable = activePool.filter(x => x.priceNum <= leftCash);
       if (!affordable.length) break;
 
-      let candidate = null;
-      if (rebMode === 'equal_sector' || rebMode === 'diversify') {
+       let candidate = null;
+      if (mptCustomTargetWeights) {
+        affordable.sort((a, b) => {
+          const tA = mptCustomTargetWeights[a.ticker.toUpperCase()] || 0;
+          const tB = mptCustomTargetWeights[b.ticker.toUpperCase()] || 0;
+          return (tB - b.simVal / curTotal) - (tA - a.simVal / curTotal);
+        });
+        candidate = affordable[0];
+      } else if (rebMode === 'equal_sector' || rebMode === 'diversify') {
         const curSecVal = {};
         sim.forEach(x => { curSecVal[x.sector] = (curSecVal[x.sector] || 0) + x.simVal; });
         const allCatsCount = Object.keys(curSecVal).length || 1;
@@ -2114,6 +2262,192 @@ async function start() {
   setInterval(loadMacro, 60000);
   setInterval(loadBonds, 300000);
   setInterval(loadNews, 300000);
+}
+
+let mptVisible = false, mptLastData = null, mptCustomTargetWeights = null;
+
+function toggleMarkowitz() {
+  mptVisible = !mptVisible;
+  document.getElementById('mptBox').style.display = mptVisible ? 'block' : 'none';
+  if (mptVisible) runMarkowitz();
+}
+
+async function runMarkowitz() {
+  const st = document.getElementById('mptStatus');
+  const body = document.getElementById('mptBody');
+  const incFavs = document.getElementById('mptIncludeFavs')?.checked || false;
+  const maxW = parseFloat(document.getElementById('mptMaxWeight')?.value || '0.35');
+
+  st.style.display = 'block';
+  st.innerText = 'Загрузка 2-летней истории торгов с Мосбиржи и расчёт матрицы ковариаций...';
+  body.style.display = 'none';
+
+  try {
+    const res = await fetch('/api/markowitz', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ include_favs: incFavs, max_weight: maxW })
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      st.innerText = '⚠️ ' + (data.error || 'Ошибка расчёта');
+      return;
+    }
+
+    mptLastData = data;
+    st.style.display = data.skipped?.length ? 'block' : 'none';
+    st.innerText = data.skipped?.length ? `Пропущены бумаги с короткой историей (< 6 мес.): ${data.skipped.join(', ')}` : '';
+    body.style.display = 'block';
+
+    document.getElementById('mptRfBadge').innerText = `Безриск. ставка: ${data.risk_free_pct}%`;
+    document.getElementById('mptDaysInfo').innerText = `Общих торговых дней: ${data.days_count}`;
+
+    if (data.current.has) {
+      document.getElementById('mptCurStat').innerText = `${data.current.ret}% годовых`;
+      document.getElementById('mptCurSub').innerText = `Риск: ${data.current.vol}% · Шарп: ${data.current.sharpe}`;
+    } else {
+      document.getElementById('mptCurStat').innerText = 'Нет позиций';
+      document.getElementById('mptCurSub').innerText = 'Расчёт по Избранному';
+    }
+
+    document.getElementById('mptShpStat').innerText = `${data.max_sharpe.ret}% годовых`;
+    document.getElementById('mptShpSub').innerText = `Риск: ${data.max_sharpe.vol}% · Шарп: ${data.max_sharpe.sharpe}`;
+
+    document.getElementById('mptMinStat').innerText = `${data.min_vol.ret}% годовых`;
+    document.getElementById('mptMinSub').innerText = `Риск: ${data.min_vol.vol}% · Шарп: ${data.min_vol.sharpe}`;
+
+    const tbody = document.getElementById('mptTableBody');
+    tbody.innerHTML = data.assets.map(a => `
+      <tr>
+        <td>
+          <b>${a.name}</b> <span style="font-size:11px; color:#888;">${a.ticker}</span>
+          ${!a.in_portfolio ? '<span class="badge" style="background:#fef3c7; color:#92400e;">★ Избр.</span>' : ''}
+        </td>
+        <td style="font-size:12px;">${a.ann_ret > 0 ? '+' : ''}${a.ann_ret}% / ${a.ann_vol}%</td>
+        <td>${a.w_cur > 0 ? a.w_cur + '%' : '—'}</td>
+        <td class="${a.w_sharpe >= 5 ? 'pos' : ''}" style="font-weight:bold;">${a.w_sharpe}%</td>
+        <td>${a.w_min_vol}%</td>
+      </tr>
+    `).join('');
+
+    drawMarkowitzChart();
+  } catch (e) {
+    st.innerText = 'Ошибка соединения с сервером при расчёте модели Марковица.';
+    console.error(e);
+  }
+}
+
+function drawMarkowitzChart() {
+  if (!mptLastData) return;
+  const canvas = document.getElementById('mptCanvas');
+  if (!canvas) return;
+
+  const dpr = window.devicePixelRatio || 1;
+  const W = canvas.clientWidth || 460;
+  const H = canvas.clientHeight || 260;
+  canvas.width = Math.round(W * dpr);
+  canvas.height = Math.round(H * dpr);
+
+  const ctx = canvas.getContext('2d');
+  ctx.scale(dpr, dpr);
+  ctx.clearRect(0, 0, W, H);
+
+  const isDark = document.body.classList.contains('dark');
+  const pts = [...mptLastData.cloud, ...mptLastData.frontier, mptLastData.max_sharpe, mptLastData.min_vol];
+  if (mptLastData.current.has) pts.push(mptLastData.current);
+
+  const vols = pts.map(p => p.vol);
+  const rets = pts.map(p => p.ret);
+  const minX = Math.max(0, Math.min(...vols) * 0.9);
+  const maxX = Math.max(...vols) * 1.08 || 10;
+  const minY = Math.min(...rets) - 3;
+  const maxY = Math.max(...rets) + 3;
+
+  const padL = 46, padR = 16, padT = 16, padB = 28;
+  const plotW = W - padL - padR;
+  const plotH = H - padT - padB;
+
+  const toX = v => padL + ((v - minX) / (maxX - minX || 1)) * plotW;
+  const toY = r => padT + (1 - (r - minY) / (maxY - minY || 1)) * plotH;
+
+  ctx.strokeStyle = isDark ? '#334155' : '#e2e8f0';
+  ctx.fillStyle = isDark ? '#94a3b8' : '#64748b';
+  ctx.font = '10px sans-serif';
+  ctx.textAlign = 'right';
+  ctx.textBaseline = 'middle';
+
+  for (let i = 0; i <= 4; i++) {
+    const y = padT + plotH * (i / 4);
+    const rVal = maxY - (maxY - minY) * (i / 4);
+    ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W - padR, y); ctx.stroke();
+    ctx.fillText(rVal.toFixed(0) + '%', padL - 5, y);
+  }
+
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'top';
+  for (let i = 0; i <= 4; i++) {
+    const x = padL + plotW * (i / 4);
+    const vVal = minX + (maxX - minX) * (i / 4);
+    ctx.fillText(vVal.toFixed(0) + '%', x, padT + plotH + 6);
+  }
+
+  ctx.fillStyle = isDark ? 'rgba(148, 163, 184, 0.22)' : 'rgba(100, 116, 139, 0.22)';
+  mptLastData.cloud.forEach(p => {
+    ctx.beginPath();
+    ctx.arc(toX(p.vol), toY(p.ret), 2.2, 0, Math.PI * 2);
+    ctx.fill();
+  });
+
+  if (mptLastData.frontier.length > 1) {
+    ctx.strokeStyle = '#3b82f6';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    mptLastData.frontier.forEach((p, i) => {
+      const x = toX(p.vol), y = toY(p.ret);
+      i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+    });
+    ctx.stroke();
+  }
+
+  const pMin = mptLastData.min_vol;
+  ctx.fillStyle = '#8b5cf6';
+  ctx.fillRect(toX(pMin.vol) - 5, toY(pMin.ret) - 5, 10, 10);
+
+  const pShp = mptLastData.max_sharpe;
+  ctx.fillStyle = '#10b981';
+  ctx.beginPath();
+  ctx.arc(toX(pShp.vol), toY(pShp.ret), 6.5, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = '#fff';
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+
+  if (mptLastData.current.has) {
+    const pCur = mptLastData.current;
+    const cx = toX(pCur.vol), cy = toY(pCur.ret);
+    ctx.fillStyle = '#f59e0b';
+    ctx.beginPath();
+    ctx.moveTo(cx, cy - 7);
+    ctx.lineTo(cx + 7, cy);
+    ctx.lineTo(cx, cy + 7);
+    ctx.lineTo(cx - 7, cy);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = '#fff';
+    ctx.stroke();
+  }
+}
+
+function applyMarkowitzToRebalancer() {
+  if (!mptLastData) return;
+  const weights = {};
+  mptLastData.assets.forEach(a => {
+    if (a.w_sharpe > 0.5) weights[a.ticker] = a.w_sharpe / 100.0;
+  });
+  mptCustomTargetWeights = weights;
+  if (!xrayVisible) toggleXray();
+  else renderXray();
+  document.getElementById('xrayBox').scrollIntoView({ behavior: 'smooth' });
 }
 
 if ('serviceWorker' in navigator) {

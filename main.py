@@ -19,6 +19,8 @@ from fastapi.staticfiles import StaticFiles
 from apscheduler.schedulers.background import BackgroundScheduler
 from contextlib import asynccontextmanager
 from concurrent.futures import ThreadPoolExecutor
+import numpy as np
+from scipy.optimize import minimize
 import warnings
 from bs4 import XMLParsedAsHTMLWarning
 
@@ -715,6 +717,12 @@ def update_macro_job():
     macro_cache["updated_at"] = time.strftime("%H:%M:%S")
 
 def update_yearly_job():
+    # Ждём до 15 секунд, если котировки при старте ещё не успели загрузиться
+    for _ in range(15):
+        if quotes_cache.get("data"):
+            break
+        time.sleep(1)
+
     source_quotes = quotes_cache.get("data", [])
     if not source_quotes:
         return
@@ -729,8 +737,8 @@ def update_yearly_job():
         if not ticker:
             return None
         try:
-            ows = []
-            for start_idx in (0, 100, 200):
+            rows = []
+            for start_idx in (0, 100, 200, 300):
                 url = (
                     f"https://{host}/iss/history/engines/stock/markets/shares/boards/TQBR/securities/{ticker}.json"
                     f"?from={date_from}&start={start_idx}&iss.meta=off&iss.only=history&history.columns=LOW,HIGH,VOLUME"
@@ -745,7 +753,6 @@ def update_yearly_job():
                 if len(chunk) < 100:
                     break
 
-            rows = resp.json().get("history", {}).get("data", [])
             valid_rows = [r for r in rows if len(r) >= 3 and r[2] is not None and float(r[2]) > 0]
             if not valid_rows:
                 valid_rows = rows
@@ -779,10 +786,11 @@ def update_yearly_job():
                 "to_max_pct": round(to_max_pct, 2),
                 "volume_rub": item.get("volume_rub", 0)
             }
-        except Exception:
+        except Exception as e:
+            print(f"Ошибка годового диапазона для {ticker}: {e}")
             return None
 
-    with ThreadPoolExecutor(max_workers=20) as pool:
+    with ThreadPoolExecutor(max_workers=15) as pool:
         results = list(pool.map(fetch_one, source_quotes))
 
     clean = [r for r in results if r is not None]
@@ -925,6 +933,241 @@ def get_yearly_range():
         yearly_cache["data"] = clean
         yearly_cache["updated_at"] = now_ts
     return {"data": clean}
+
+markowitz_hist_cache = {}
+
+def get_auto_risk_free_rate() -> float:
+    ofz_list = bonds_cache.get("ofz", [])
+    ytms = []
+    for b in ofz_list:
+        raw = str(b.get("ytm", "")).replace("%", "").replace(",", ".").strip()
+        try:
+            val = float(raw)
+            if 5.0 <= val <= 35.0:
+                ytms.append(val)
+        except ValueError:
+            pass
+    if ytms:
+        return round(float(np.median(ytms)), 2)
+
+    try:
+        date_from = (datetime.now(ZoneInfo("Europe/Moscow")) - timedelta(days=365)).strftime("%Y-%m-%d")
+        host = ".".join(["iss", "moex", "com"])
+        url = (
+            f"https://{host}/iss/history/engines/stock/markets/shares/boards/TQTF/securities/LQDT.json"
+            f"?from={date_from}&iss.meta=off&iss.only=history&history.columns=CLOSE"
+        )
+        r = requests.get(url, headers=HEADERS, timeout=8, verify=False)
+        rows = [x[0] for x in r.json().get("history", {}).get("data", []) if x and x[0]]
+        if len(rows) > 20 and rows[0] > 0:
+            rate = ((rows[-1] / rows[0]) - 1.0) * 100.0
+            if 5.0 <= rate <= 35.0:
+                return round(float(rate), 2)
+    except Exception:
+        pass
+
+    return 16.0
+
+
+def fetch_2y_closes(ticker: str) -> dict:
+    t_up = ticker.strip().upper()
+    now_ts = time.time()
+    if t_up in markowitz_hist_cache and (now_ts - markowitz_hist_cache[t_up]["ts"] < 14400):
+        return markowitz_hist_cache[t_up]["prices"]
+
+    date_from = (datetime.now(ZoneInfo("Europe/Moscow")) - timedelta(days=730)).strftime("%Y-%m-%d")
+    host = ".".join(["iss", "moex", "com"])
+    prices_by_date = {}
+
+    for board in ("TQBR", "TQTF"):
+        start_idx = 0
+        while start_idx < 1000:
+            url = (
+                f"https://{host}/iss/history/engines/stock/markets/shares/boards/{board}/securities/{t_up}.json"
+                f"?from={date_from}&start={start_idx}&iss.meta=off&iss.only=history&history.columns=TRADEDATE,CLOSE,VOLUME"
+            )
+            try:
+                resp = requests.get(url, headers=HEADERS, timeout=10, verify=False)
+                if resp.status_code != 200:
+                    break
+                rows = resp.json().get("history", {}).get("data", [])
+                if not rows:
+                    break
+                for r in rows:
+                    if len(r) >= 2 and r[1] is not None and float(r[1]) > 0:
+                        prices_by_date[r[0]] = float(r[1])
+                if len(rows) < 100:
+                    break
+                start_idx += 100
+            except Exception:
+                break
+        if prices_by_date:
+            break
+
+    if len(prices_by_date) >= 60:
+        markowitz_hist_cache[t_up] = {"ts": now_ts, "prices": prices_by_date}
+    return prices_by_date
+
+
+@app.post("/api/markowitz")
+def calc_markowitz(payload: dict = Body(...)):
+    include_favs = bool(payload.get("include_favs", False))
+    max_weight = max(0.05, min(1.0, float(payload.get("max_weight", 0.35))))
+
+    user_data = load_json(DATA_FILE, {"favorites": [], "portfolio": {}})
+    portfolio = user_data.get("portfolio", {})
+    favorites = set(t.upper() for t in user_data.get("favorites", []))
+
+    price_map, name_map = {}, {}
+    for q in quotes_cache.get("data", []):
+        t = q["ticker"].upper()
+        p = parse_price(str(q.get("price", "0")))
+        if p > 0:
+            price_map[t] = p
+            name_map[t] = q.get("name", t)
+    for e in etf_cache.get("data", []):
+        t = e["ticker"].upper()
+        p = parse_price(str(e.get("price", "0")))
+        if p > 0 and t not in price_map:
+            price_map[t] = p
+            name_map[t] = e.get("name", t)
+
+    cur_values = {}
+    for raw_t, pos in portfolio.items():
+        if raw_t.startswith("BOND:"):
+            continue
+        t = raw_t.upper()
+        qty = float(pos.get("qty", 0))
+        if qty > 0 and t in price_map:
+            cur_values[t] = qty * price_map[t]
+
+    candidate_tickers = set(cur_values.keys())
+    if include_favs:
+        for t in favorites:
+            if t in price_map:
+                candidate_tickers.add(t)
+
+    tickers = sorted(candidate_tickers)
+    if len(tickers) < 2:
+        return JSONResponse(status_code=400, content={
+            "error": "Для расчёта нужно минимум 2 акции или фонда в портфеле (или включите «Избранное»)."
+        })
+
+    with ThreadPoolExecutor(max_workers=10) as pool:
+        hist_list = list(pool.map(fetch_2y_closes, tickers))
+
+    valid_tickers, valid_histories, skipped = [], [], []
+    for t, h in zip(tickers, hist_list):
+        if len(h) >= 120:
+            valid_tickers.append(t)
+            valid_histories.append(h)
+        else:
+            skipped.append(t)
+
+    if len(valid_tickers) < 2:
+        return JSONResponse(status_code=400, content={
+            "error": "Недостаточно исторических данных за 2 года (менее 2 бумаг с историей от 6 мес.)."
+        })
+
+    common_dates = sorted(set.intersection(*(set(h.keys()) for h in valid_histories)))
+    if len(common_dates) < 60:
+        return JSONResponse(status_code=400, content={
+            "error": "Слишком мало общих торговых дней по выбранным бумагам."
+        })
+
+    mat = np.array([[h[d] for d in common_dates] for h in valid_histories], dtype=float)
+    returns = np.diff(np.log(mat), axis=1)
+
+    ann_factor = 252.0
+    mu = np.mean(returns, axis=1) * ann_factor
+    cov = np.cov(returns) * ann_factor
+    rf = get_auto_risk_free_rate() / 100.0
+
+    n = len(valid_tickers)
+    eff_max_w = max(max_weight, 1.0 / n + 0.001)
+    bounds = tuple((0.0, min(1.0, eff_max_w)) for _ in range(n))
+    constraints = ({"type": "eq", "fun": lambda w: np.sum(w) - 1.0},)
+    init_w = np.array([1.0 / n] * n)
+
+    def port_stats(w):
+        ret = float(np.dot(w, mu))
+        vol = float(np.sqrt(np.dot(w.T, np.dot(cov, w))))
+        sharpe = (ret - rf) / vol if vol > 1e-8 else 0.0
+        return ret, vol, sharpe
+
+    res_min_vol = minimize(
+        lambda w: np.sqrt(np.dot(w.T, np.dot(cov, w))),
+        init_w, method="SLSQP", bounds=bounds, constraints=constraints
+    )
+    w_min = res_min_vol.x if res_min_vol.success else init_w
+    min_ret, min_vol, min_sharpe = port_stats(w_min)
+
+    res_sharpe = minimize(
+        lambda w: -((np.dot(w, mu) - rf) / max(np.sqrt(np.dot(w.T, np.dot(cov, w))), 1e-8)),
+        init_w, method="SLSQP", bounds=bounds, constraints=constraints
+    )
+    w_shp = res_sharpe.x if res_sharpe.success else init_w
+    shp_ret, shp_vol, shp_sharpe = port_stats(w_shp)
+
+    tot_cur = sum(cur_values.get(t, 0.0) for t in valid_tickers)
+    if tot_cur > 0:
+        w_cur = np.array([cur_values.get(t, 0.0) / tot_cur for t in valid_tickers])
+        cur_ret, cur_vol, cur_sharpe = port_stats(w_cur)
+    else:
+        w_cur = np.zeros(n)
+        cur_ret, cur_vol, cur_sharpe = 0.0, 0.0, 0.0
+
+    rng = np.random.default_rng(42)
+    cloud = []
+    for _ in range(1200):
+        rw = rng.dirichlet(np.ones(n))
+        if np.max(rw) > eff_max_w:
+            rw = np.minimum(rw, eff_max_w)
+            rw /= np.sum(rw)
+        r_i, v_i, s_i = port_stats(rw)
+        cloud.append({"ret": round(r_i * 100, 2), "vol": round(v_i * 100, 2), "sharpe": round(s_i, 2)})
+
+    frontier = []
+    max_possible_ret = float(np.max(mu))
+    if max_possible_ret > min_ret + 0.005:
+        for target_r in np.linspace(min_ret, max_possible_ret * 0.98, 22):
+            f_cons = (
+                {"type": "eq", "fun": lambda w: np.sum(w) - 1.0},
+                {"type": "eq", "fun": lambda w, tr=target_r: np.dot(w, mu) - tr}
+            )
+            res_f = minimize(
+                lambda w: np.sqrt(np.dot(w.T, np.dot(cov, w))),
+                init_w, method="SLSQP", bounds=bounds, constraints=f_cons
+            )
+            if res_f.success:
+                fr, fv, _ = port_stats(res_f.x)
+                frontier.append({"ret": round(fr * 100, 2), "vol": round(fv * 100, 2)})
+
+    assets_out = []
+    for i, t in enumerate(valid_tickers):
+        assets_out.append({
+            "ticker": t,
+            "name": name_map.get(t, t),
+            "in_portfolio": cur_values.get(t, 0.0) > 0,
+            "ann_ret": round(float(mu[i]) * 100, 2),
+            "ann_vol": round(float(np.sqrt(cov[i, i])) * 100, 2),
+            "w_cur": round(float(w_cur[i]) * 100, 1),
+            "w_sharpe": round(float(w_shp[i]) * 100, 1),
+            "w_min_vol": round(float(w_min[i]) * 100, 1)
+        })
+    assets_out.sort(key=lambda x: x["w_sharpe"], reverse=True)
+
+    return {
+        "days_count": len(common_dates),
+        "risk_free_pct": round(rf * 100, 2),
+        "skipped": skipped,
+        "current": {"has": tot_cur > 0, "ret": round(cur_ret * 100, 2), "vol": round(cur_vol * 100, 2), "sharpe": round(cur_sharpe, 2)},
+        "max_sharpe": {"ret": round(shp_ret * 100, 2), "vol": round(shp_vol * 100, 2), "sharpe": round(shp_sharpe, 2)},
+        "min_vol": {"ret": round(min_ret * 100, 2), "vol": round(min_vol * 100, 2), "sharpe": round(min_sharpe, 2)},
+        "assets": assets_out,
+        "cloud": cloud,
+        "frontier": frontier
+    }
 
 ticker_chart_cache = {}
 
